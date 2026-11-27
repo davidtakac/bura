@@ -30,11 +30,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.davidtakac.bura.theme.AppTheme
 import com.davidtakac.bura.forecast.parameters.uvindex.UvIndex
+import com.davidtakac.bura.theme.AppTheme
 
 @Composable
-fun AppleUvIndexScale(uvIndexNow: UvIndex, modifier: Modifier = Modifier) {
+fun AppleUvIndexScale(now: UvIndex, max: UvIndex, modifier: Modifier = Modifier) {
     val nowColor = MaterialTheme.colorScheme.onSurface
     val nowOutlineColor = MaterialTheme.colorScheme.surfaceVariant
     val nowOutlineThickness = with(LocalDensity.current) { 4.dp.toPx() }
@@ -45,14 +45,14 @@ fun AppleUvIndexScale(uvIndexNow: UvIndex, modifier: Modifier = Modifier) {
             .then(modifier)
             .clip(RoundedCornerShape(percent = 100))
             .background(Brush.horizontalGradient(
-                colors = AppTheme.colors.uvIndexColors,
+                colors = AppTheme.colors.uvIndexColors(to = max),
                 startX = if (layoutDirection == LayoutDirection.Ltr) 0f else Float.POSITIVE_INFINITY,
                 endX = if (layoutDirection == LayoutDirection.Ltr) Float.POSITIVE_INFINITY else 0f
             ))
     ) {
         val nowPerc =
-            if (this.layoutDirection == LayoutDirection.Ltr) uvIndexNow.value / 11.0
-            else 1 - uvIndexNow.value / 11.0
+            if (this.layoutDirection == LayoutDirection.Ltr) now.value / 11.0
+            else 1 - now.value / 11.0
         val nowStart = (nowPerc.coerceIn(0.0, 1.0) * size.width).toFloat()
         val nowRadius = size.height / 2
         val nowOffset =
@@ -83,7 +83,11 @@ fun AppleUvIndexScale(uvIndexNow: UvIndex, modifier: Modifier = Modifier) {
 @Composable
 private fun AppleUvIndexPreview() {
     AppTheme {
-        AppleUvIndexScale(uvIndexNow = UvIndex(1.0), modifier = Modifier.width(200.dp))
+        AppleUvIndexScale(
+            now = UvIndex(1.0),
+            max = UvIndex(16.0),
+            modifier = Modifier.width(200.dp)
+        )
     }
 }
 
@@ -92,7 +96,11 @@ private fun AppleUvIndexPreview() {
 private fun AppleUvIndexRtlPreview() {
     AppTheme {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            AppleUvIndexScale(uvIndexNow = UvIndex(1.0), modifier = Modifier.width(200.dp))
+            AppleUvIndexScale(
+                now = UvIndex(1.0),
+                max = UvIndex(16.0),
+                modifier = Modifier.width(200.dp)
+            )
         }
     }
 }

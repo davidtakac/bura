@@ -43,8 +43,8 @@ class GetUvIndexSummaryTest {
         val now = firstMoment.plus(10, ChronoUnit.MINUTES)
         val period = UvIndexPeriod(listOf(UvIndexMoment(firstMoment, safe)))
         assertEquals(
-            UseProtection.None,
-            getUvIndexSummary(now, period)?.useProtection
+            SunProtectionSpan.None,
+            getUvIndexSummary(now, period)?.sunProtectionSpan
         )
     }
 
@@ -63,11 +63,11 @@ class GetUvIndexSummaryTest {
             )
         )
         assertEquals(
-            UseProtection.FromUntil(
+            SunProtectionSpan.FromUntil(
                 firstDanger.toLocalTime(),
                 secondSafe.toLocalTime()
             ),
-            getUvIndexSummary(now, period)?.useProtection
+            getUvIndexSummary(now, period)?.sunProtectionSpan
         )
     }
 
@@ -83,8 +83,8 @@ class GetUvIndexSummaryTest {
             )
         )
         assertEquals(
-            UseProtection.Until(firstSafe.toLocalTime()),
-            getUvIndexSummary(now, period)?.useProtection
+            SunProtectionSpan.Until(firstSafe.toLocalTime()),
+            getUvIndexSummary(now, period)?.sunProtectionSpan
         )
     }
 
@@ -103,8 +103,8 @@ class GetUvIndexSummaryTest {
             )
         )
         assertEquals(
-            UseProtection.Until(firstSafe.toLocalTime()),
-            getUvIndexSummary(now, period)?.useProtection
+            SunProtectionSpan.Until(firstSafe.toLocalTime()),
+            getUvIndexSummary(now, period)?.sunProtectionSpan
         )
     }
 
@@ -123,13 +123,13 @@ class GetUvIndexSummaryTest {
             )
         )
         assertEquals(
-            UseProtection.UntilEndOfDay,
-            getUvIndexSummary(now, period)?.useProtection
+            SunProtectionSpan.UntilEndOfPeriod,
+            getUvIndexSummary(now, period)?.sunProtectionSpan
         )
     }
 
     @Test
-    fun `next window is resistant to multiple future windows`() = runTest {
+    fun `sun protection span starts at first window and ends with the last`() = runTest {
         val startTime = unixEpochStartZdt
         val firstDanger = startTime.plus(1, ChronoUnit.HOURS)
         val secondDanger = firstDanger.plus(1, ChronoUnit.HOURS)
@@ -147,8 +147,8 @@ class GetUvIndexSummaryTest {
             )
         )
         assertEquals(
-            UseProtection.Until(firstSafe.toLocalTime()),
-            getUvIndexSummary(now, period)?.useProtection
+            SunProtectionSpan.Until(secondSafe.toLocalTime()),
+            getUvIndexSummary(now, period)?.sunProtectionSpan
         )
     }
 

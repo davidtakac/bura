@@ -13,9 +13,11 @@
 package com.davidtakac.bura.forecast.parameters.uvindex
 
 import com.davidtakac.bura.forecast.HourPeriod
+import com.davidtakac.bura.summary.uvindex.SunProtectionSpan
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 class UvIndexPeriod(moments: List<UvIndexMoment>) : HourPeriod<UvIndexMoment>(moments) {
     val minimum get() = minOf { it.uvIndex }
@@ -24,11 +26,41 @@ class UvIndexPeriod(moments: List<UvIndexMoment>) : HourPeriod<UvIndexMoment>(mo
 
     val protectionWindows get() = protectionWindows(dangerousUvIndex = UvIndex(3.0))
 
+    fun getSunProtectionSpan(fromInclusive: Instant): SunProtectionSpan? {
+        val slicedPeriod = periodFrom(fromInclusive) ?: return null
+        val protectionWindows = slicedPeriod.protectionWindows.takeUnless { it.isEmpty() } ?: return SunProtectionSpan.None
+        val start = protectionWindows.first().startInclusive
+        val end = protectionWindows.last().endExclusive
+        return if (start.toInstant() == fromInclusive.truncatedTo(ChronoUnit.HOURS)) {
+            if (end == null) {
+                SunProtectionSpan.UntilEndOfPeriod
+            } else {
+                SunProtectionSpan.Until(
+                    endExclusive = end.toLocalTime()
+                )
+            }
+        } else {
+            if (end == null) {
+                SunProtectionSpan.FromUntilEndOfPeriod(
+                    startInclusive = start.toLocalTime()
+                )
+            } else {
+                SunProtectionSpan.FromUntil(
+                    startInclusive = start.toLocalTime(),
+                    endExclusive = end.toLocalTime()
+                )
+            }
+        }
+    }
+
     fun periodFrom(hourInclusive: Instant, take: Int? = null) =
         momentsFrom(hourInclusive, take)?.let { UvIndexPeriod(it) }
 
     fun dayPeriodOn(day: LocalDate) =
         dayMomentsOn(day)?.let { UvIndexPeriod(it) }
+
+    fun dayPeriodsFrom(dayInclusive: LocalDate, take: Int? = null) =
+        dayMomentsFrom(dayInclusive, take)?.map { UvIndexPeriod(it) }
 
     private fun protectionWindows(dangerousUvIndex: UvIndex): List<SunProtectionWindow> =
         buildList {

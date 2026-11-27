@@ -15,11 +15,12 @@ package com.davidtakac.bura.theme
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.davidtakac.bura.forecast.parameters.temperature.Temperature
+import com.davidtakac.bura.forecast.parameters.uvindex.UvIndex
 import kotlin.math.roundToInt
 
 data class AppColors(
     private val temperatureColors: List<Color>,
-    val uvIndexColors: List<Color>,
+    private val uvIndexColors: List<Color>,
     val popColor: Color,
     val rainColor: Color,
     val showersColor: Color,
@@ -33,29 +34,42 @@ data class AppColors(
         return temperatureColors.slice(indices)
     }
 
+    fun uvIndexColors(to: UvIndex): List<Color> =
+        if (to.value <= 11) {
+            uvIndexColors
+        } else {
+            val paddedColors = uvIndexColors.toMutableList()
+            repeat(to.value - 11) {
+                paddedColors.add(uvIndexColors.last())
+            }
+            paddedColors
+        }
+
     private fun getIndexOfNearestColor(celsius: Double): Int =
         40 + celsius.roundToInt().coerceIn(-40, 55)
 
     companion object {
-        val ForDarkTheme get() = AppColors(
-            temperatureColors = darkTemperatureColors,
-            uvIndexColors = darkUvIndexColors,
-            popColor = Color(0xFF64B5F6),
-            rainColor = Color(0xFF64B5F6),
-            showersColor = Color(0xFF4DB6AC),
-            snowColor = Color(0xFFE0E0E0),
-            precipitationColor = Color(0xFF9575CD),
-        )
+        val ForDarkTheme
+            get() = AppColors(
+                temperatureColors = darkTemperatureColors,
+                uvIndexColors = darkUvIndexColors,
+                popColor = Color(0xFF64B5F6),
+                rainColor = Color(0xFF64B5F6),
+                showersColor = Color(0xFF4DB6AC),
+                snowColor = Color(0xFFE0E0E0),
+                precipitationColor = Color(0xFF9575CD),
+            )
 
-        val ForLightTheme get() = AppColors(
-            temperatureColors = darkTemperatureColors,
-            uvIndexColors = darkUvIndexColors,
-            popColor = Color(0xFF2196F3),
-            rainColor = Color(0xFF2196F3),
-            showersColor = Color(0xFF009688),
-            snowColor = Color(0xFF9E9E9E),
-            precipitationColor = Color(0xFF3F51B5),
-        )
+        val ForLightTheme
+            get() = AppColors(
+                temperatureColors = darkTemperatureColors,
+                uvIndexColors = darkUvIndexColors,
+                popColor = Color(0xFF2196F3),
+                rainColor = Color(0xFF2196F3),
+                showersColor = Color(0xFF009688),
+                snowColor = Color(0xFF9E9E9E),
+                precipitationColor = Color(0xFF3F51B5),
+            )
     }
 }
 

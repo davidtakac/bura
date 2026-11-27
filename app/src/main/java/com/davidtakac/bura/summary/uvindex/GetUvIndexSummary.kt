@@ -16,58 +16,41 @@ import com.davidtakac.bura.forecast.parameters.uvindex.UvIndex
 import com.davidtakac.bura.forecast.parameters.uvindex.UvIndexPeriod
 import java.time.LocalTime
 import java.time.ZonedDateTime
-import java.time.temporal.ChronoUnit
 
 fun getUvIndexSummary(
     now: ZonedDateTime,
     uvIndexPeriod: UvIndexPeriod
 ): UvIndexSummary? {
     val nowInstant = now.toInstant()
-    val futureUv = uvIndexPeriod.dayPeriodOn(now.toLocalDate())?.periodFrom(nowInstant) ?: return null
-    val protection = futureUv.protectionWindows.firstOrNull()?.let {
-        if (it.startInclusive == now.truncatedTo(ChronoUnit.HOURS)) {
-            if (it.endExclusive == null) {
-                UseProtection.UntilEndOfDay
-            } else {
-                UseProtection.Until(
-                    endExclusive = it.endExclusive.toLocalTime()
-                )
-            }
-        } else {
-            if (it.endExclusive == null) {
-                UseProtection.FromUntilEndOfDay(
-                    startInclusive = it.startInclusive.toLocalTime()
-                )
-            } else {
-                UseProtection.FromUntil(
-                    startInclusive = it.startInclusive.toLocalTime(),
-                    endExclusive = it.endExclusive.toLocalTime()
-                )
-            }
-        }
-    } ?: UseProtection.None
+    val nowUvIndex = uvIndexPeriod[nowInstant]?.uvIndex ?: return null
+    val protectionSpan = uvIndexPeriod
+        .dayPeriodOn(now.toLocalDate())
+        ?.getSunProtectionSpan(nowInstant)
+        ?: return null
     return UvIndexSummary(
-        now = uvIndexPeriod[nowInstant]?.uvIndex ?: return null,
-        useProtection = protection
+        now = nowUvIndex,
+        max = UvIndex(preciseValue = uvIndexPeriod.maximum.value.coerceAtLeast(11).toDouble()),
+        sunProtectionSpan = protectionSpan
     )
 }
 
 data class UvIndexSummary(
     val now: UvIndex,
-    val useProtection: UseProtection
+    val max: UvIndex,
+    val sunProtectionSpan: SunProtectionSpan
 )
 
-sealed interface UseProtection {
+sealed interface SunProtectionSpan {
     data class FromUntil(
         val startInclusive: LocalTime,
         val endExclusive: LocalTime
-    ) : UseProtection
+    ) : SunProtectionSpan
 
-    data class Until(val endExclusive: LocalTime) : UseProtection
+    data class Until(val endExclusive: LocalTime) : SunProtectionSpan
 
-    data object UntilEndOfDay : UseProtection
+    data object UntilEndOfPeriod : SunProtectionSpan
 
-    data class FromUntilEndOfDay(val startInclusive: LocalTime) : UseProtection
+    data class FromUntilEndOfPeriod(val startInclusive: LocalTime) : SunProtectionSpan
 
-    data object None : UseProtection
+    data object None : SunProtectionSpan
 }

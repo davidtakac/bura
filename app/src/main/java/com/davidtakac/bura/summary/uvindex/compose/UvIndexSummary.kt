@@ -29,14 +29,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.davidtakac.bura.R
-import com.davidtakac.bura.summary.common.compose.SummaryTile
-import com.davidtakac.bura.theme.AppTheme
 import com.davidtakac.bura.common.compose.rememberDateTimeHourMinuteFormatter
 import com.davidtakac.bura.forecast.parameters.uvindex.UvIndex
 import com.davidtakac.bura.forecast.parameters.uvindex.riskString
 import com.davidtakac.bura.forecast.parameters.uvindex.valueString
-import com.davidtakac.bura.summary.uvindex.UseProtection
+import com.davidtakac.bura.summary.common.compose.SummaryTile
+import com.davidtakac.bura.summary.uvindex.SunProtectionSpan
 import com.davidtakac.bura.summary.uvindex.UvIndexSummary
+import com.davidtakac.bura.theme.AppTheme
 import java.time.LocalTime
 
 @Composable
@@ -48,30 +48,34 @@ fun UvIndexSummary(state: UvIndexSummary, modifier: Modifier = Modifier) {
         supportingValue = { Text(text = state.now.riskString()) },
         bottom = {
             Column {
-                AppleUvIndexScale(uvIndexNow = state.now, modifier = Modifier.fillMaxWidth())
+                AppleUvIndexScale(
+                    now = state.now,
+                    max = state.max,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = when (state.useProtection) {
-                        is UseProtection.FromUntil -> {
-                            val from = formatter.format(state.useProtection.startInclusive)
-                            val until = formatter.format(state.useProtection.endExclusive)
+                    text = when (state.sunProtectionSpan) {
+                        is SunProtectionSpan.FromUntil -> {
+                            val from = formatter.format(state.sunProtectionSpan.startInclusive)
+                            val until = formatter.format(state.sunProtectionSpan.endExclusive)
                             stringResource(R.string.uv_index_protection_value_from_until, from, until)
                         }
 
-                        is UseProtection.FromUntilEndOfDay -> {
-                            val from = formatter.format(state.useProtection.startInclusive)
+                        is SunProtectionSpan.FromUntilEndOfPeriod -> {
+                            val from = formatter.format(state.sunProtectionSpan.startInclusive)
                             stringResource(R.string.uv_index_protection_value_from, from)
                         }
 
-                        is UseProtection.Until -> {
-                            val until = formatter.format(state.useProtection.endExclusive)
+                        is SunProtectionSpan.Until -> {
+                            val until = formatter.format(state.sunProtectionSpan.endExclusive)
                             stringResource(R.string.uv_index_protection_value_until, until)
                         }
 
-                        UseProtection.UntilEndOfDay ->
+                        SunProtectionSpan.UntilEndOfPeriod ->
                             stringResource(R.string.uv_index_protection_value_until_end_of_day)
 
-                        UseProtection.None ->
+                        SunProtectionSpan.None ->
                             stringResource(R.string.uv_index_protection_value_none)
                     }
                 )
@@ -96,7 +100,8 @@ private fun UvIndexSummaryPreview() {
                 UvIndexSummary(
                     state = UvIndexSummary(
                         now = UvIndex(0.0),
-                        useProtection = UseProtection.FromUntil(
+                        max = UvIndex(11.0),
+                        sunProtectionSpan = SunProtectionSpan.FromUntil(
                             startInclusive = LocalTime.parse("08:00"),
                             endExclusive = LocalTime.parse("20:00")
                         )
@@ -106,7 +111,8 @@ private fun UvIndexSummaryPreview() {
                 UvIndexSummary(
                     state = UvIndexSummary(
                         now = UvIndex(12.0),
-                        useProtection = UseProtection.Until(
+                        max = UvIndex(16.0),
+                        sunProtectionSpan = SunProtectionSpan.Until(
                             endExclusive = LocalTime.parse("20:00")
                         )
                     ),
@@ -115,7 +121,8 @@ private fun UvIndexSummaryPreview() {
                 UvIndexSummary(
                     state = UvIndexSummary(
                         now = UvIndex(9.0),
-                        useProtection = UseProtection.UntilEndOfDay
+                        max = UvIndex(11.0),
+                        sunProtectionSpan = SunProtectionSpan.UntilEndOfPeriod
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )

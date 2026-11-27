@@ -19,7 +19,7 @@ import com.davidtakac.bura.R
 import com.davidtakac.bura.common.compose.rememberNumberFormat
 import java.text.NumberFormat
 
-private fun UvIndex.valueString(numberFormat: NumberFormat): String =
+fun UvIndex.valueString(numberFormat: NumberFormat): String =
     numberFormat.format(value)
 
 private fun UvIndex.riskString(context: Context): String = context.getString(

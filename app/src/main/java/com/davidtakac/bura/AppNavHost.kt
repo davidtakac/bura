@@ -24,7 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.davidtakac.bura.graphs.EssentialGraphsDestination
+import com.davidtakac.bura.details.essential.EssentialDetailsDestination
 import com.davidtakac.bura.places.picker.PlacePickerViewModel
 import com.davidtakac.bura.places.search.compose.SearchedPlaceEditDestination
 import com.davidtakac.bura.settings.SettingsDestination
@@ -106,7 +106,7 @@ fun AppNavHost(
                 }
             )
         ) { backStackEntry ->
-            EssentialGraphsDestination(
+            EssentialDetailsDestination(
                 initialDay = backStackEntry.arguments?.getString("initialDay")?.let(LocalDate::parse),
                 onSelectPlaceClick = controller::navigateUp,
                 onBackClick = controller::navigateUp

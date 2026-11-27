@@ -41,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.davidtakac.bura.R
-import com.davidtakac.bura.theme.AppTheme
 import com.davidtakac.bura.common.compose.HighLowText
 import com.davidtakac.bura.common.compose.TextSkeleton
 import com.davidtakac.bura.forecast.parameters.condition.Condition
@@ -50,6 +49,7 @@ import com.davidtakac.bura.forecast.parameters.condition.string
 import com.davidtakac.bura.forecast.parameters.temperature.Temperature
 import com.davidtakac.bura.forecast.parameters.temperature.string
 import com.davidtakac.bura.summary.now.NowSummary
+import com.davidtakac.bura.theme.AppTheme
 
 @Composable
 fun NowSummary(state: NowSummary, modifier: Modifier = Modifier) {
@@ -106,7 +106,7 @@ fun NowSummary(
                 modifier = Modifier.height(IntrinsicSize.Min)
             ) {
                 CompositionLocalProvider(
-                    LocalTextStyle provides MaterialTheme.typography.displayMedium,
+                    LocalTextStyle provides MaterialTheme.typography.displaySmall,
                     content = temperature
                 )
                 Box(
