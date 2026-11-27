@@ -69,6 +69,7 @@ fun SummaryScreen(
     onDayClick: (date: LocalDate) -> Unit,
     onSettingsButtonClick: () -> Unit,
     onPrecipitationClick: () -> Unit,
+    onUvIndexClick: () -> Unit,
 
     pickerState: PlacePickerState,
     searchQuery: String,
@@ -135,6 +136,7 @@ fun SummaryScreen(
                     onHourlyClick = onHourlySectionClick,
                     onDayClick = onDayClick,
                     onPrecipitationClick = onPrecipitationClick,
+                    onUvIndexClick = onUvIndexClick,
                     contentPadding = gridContentPadding,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -169,8 +171,9 @@ private fun SummaryGrid(
     onHourlyClick: () -> Unit,
     onDayClick: (date: LocalDate) -> Unit,
     onPrecipitationClick: () -> Unit,
+    onUvIndexClick: () -> Unit,
     contentPadding: PaddingValues,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     LazyVerticalStaggeredGrid(
         modifier = modifier,
@@ -209,6 +212,7 @@ private fun SummaryGrid(
         item {
             UvIndexSummary(
                 state = state.uvIndex,
+                onClick = onUvIndexClick,
                 modifier = Modifier.fillMaxWidth()
             )
         }

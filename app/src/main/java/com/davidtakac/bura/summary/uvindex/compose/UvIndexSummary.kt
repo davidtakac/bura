@@ -40,7 +40,11 @@ import com.davidtakac.bura.theme.AppTheme
 import java.time.LocalTime
 
 @Composable
-fun UvIndexSummary(state: UvIndexSummary, modifier: Modifier = Modifier) {
+fun UvIndexSummary(
+    state: UvIndexSummary,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val formatter = rememberDateTimeHourMinuteFormatter()
     SummaryTile(
         label = { Text(text = stringResource(R.string.uv_index)) },
@@ -81,6 +85,7 @@ fun UvIndexSummary(state: UvIndexSummary, modifier: Modifier = Modifier) {
                 )
             }
         },
+        onClick = onClick,
         modifier = modifier
     )
 }
@@ -106,6 +111,7 @@ private fun UvIndexSummaryPreview() {
                             endExclusive = LocalTime.parse("20:00")
                         )
                     ),
+                    onClick = {},
                     modifier = Modifier.fillMaxWidth()
                 )
                 UvIndexSummary(
@@ -116,6 +122,7 @@ private fun UvIndexSummaryPreview() {
                             endExclusive = LocalTime.parse("20:00")
                         )
                     ),
+                    onClick = {},
                     modifier = Modifier.fillMaxWidth()
                 )
                 UvIndexSummary(
@@ -124,6 +131,7 @@ private fun UvIndexSummaryPreview() {
                         max = UvIndex(11.0),
                         sunProtectionSpan = SunProtectionSpan.UntilEndOfPeriod
                     ),
+                    onClick = {},
                     modifier = Modifier.fillMaxWidth()
                 )
             }

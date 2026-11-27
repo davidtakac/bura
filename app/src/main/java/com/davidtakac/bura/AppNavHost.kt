@@ -25,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.davidtakac.bura.details.essential.EssentialDetailsDestination
+import com.davidtakac.bura.details.uvindex.UvIndexDetailsDestination
 import com.davidtakac.bura.places.picker.PlacePickerViewModel
 import com.davidtakac.bura.places.search.compose.SearchedPlaceEditDestination
 import com.davidtakac.bura.settings.SettingsDestination
@@ -78,6 +79,9 @@ fun AppNavHost(
                 onPrecipitationClick = {
                     controller.navigate("essential-graphs")
                 },
+                onUvIndexClick = {
+                    controller.navigate("uvindex-graphs")
+                },
                 onSearchedPlaceEditRequest = {
                     controller.navigate("searched-place-edit")
                 },
@@ -107,6 +111,23 @@ fun AppNavHost(
             )
         ) { backStackEntry ->
             EssentialDetailsDestination(
+                initialDay = backStackEntry.arguments?.getString("initialDay")?.let(LocalDate::parse),
+                onSelectPlaceClick = controller::navigateUp,
+                onBackClick = controller::navigateUp
+            )
+        }
+        // TODO: Generalize this destination somehow?
+        composable(
+            route = "uvindex-graphs?initialDay={initialDay}",
+            arguments = listOf(
+                navArgument("initialDay") {
+                    nullable = true
+                    defaultValue = null
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+            UvIndexDetailsDestination(
                 initialDay = backStackEntry.arguments?.getString("initialDay")?.let(LocalDate::parse),
                 onSelectPlaceClick = controller::navigateUp,
                 onBackClick = controller::navigateUp
