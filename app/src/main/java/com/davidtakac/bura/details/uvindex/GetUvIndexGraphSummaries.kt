@@ -36,5 +36,5 @@ fun getUvIndexGraphSummaries(
 data class UvIndexGraphSummary(
     val day: LocalDate,
     val representative: UvIndex,
-    val summary: SunProtectionSpan,
+    val sunProtectionSpan: SunProtectionSpan,
 )

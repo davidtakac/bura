@@ -12,9 +12,7 @@
 
 package com.davidtakac.bura.details.uvindex
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -24,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.davidtakac.bura.R
 import com.davidtakac.bura.details.common.DetailsScaffold
-import com.davidtakac.bura.forecast.parameters.uvindex.riskString
+import com.davidtakac.bura.details.common.GraphArgs
 import java.time.LocalDate
 
 @Composable
@@ -49,10 +47,15 @@ fun UvIndexDetailsScreen(
             }
         },
         page = { contentPadding, listState, page ->
-            // TODO: Actual UVI page
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                Text((state as UvIndexDetailsState.Success).uvIndexGraphSummaries[page].representative.riskString())
-            }
+            UvIndexDetailsPage(
+                listState = listState,
+                contentPadding = contentPadding,
+                now = (state as UvIndexDetailsState.Success).uvIndexGraphs.now,
+                summary = state.uvIndexGraphSummaries[page],
+                graph = state.uvIndexGraphs.graphs[page],
+                max = state.uvIndexGraphs.max,
+                args = GraphArgs.rememberDefaultArgs()
+            )
         }
     )
 }
