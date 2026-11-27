@@ -82,6 +82,11 @@ fun rememberDateTimeDayAndTimeFormatter(): DateTimeFormatter = rememberDateTimeF
 )
 
 @Composable
+fun rememberDateTimeDomMonthYearFormatter(): DateTimeFormatter = rememberDateTimeFormatter(
+    R.string.date_time_pattern_dom_month_year
+)
+
+@Composable
 fun rememberNumberFormat(): NumberFormat {
     val locale = rememberAppLocale()
     return remember(locale) { NumberFormat.getNumberInstance(locale) }

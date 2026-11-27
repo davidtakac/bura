@@ -94,7 +94,9 @@ sealed interface UvIndexDetailsState {
         val uvIndexGraphSummaries: List<UvIndexGraphSummary>,
         val uvIndexGraphs: UvIndexGraphs,
     ) : UvIndexDetailsState {
-        override val detailsState = DetailsState.Success(days = uvIndexGraphSummaries.map { it.day })
+        override val detailsState = DetailsState.Success(
+            days = uvIndexGraphSummaries.map { it.temporal.dateTime.toLocalDate() }
+        )
     }
 
     data object Initial : UvIndexDetailsState {

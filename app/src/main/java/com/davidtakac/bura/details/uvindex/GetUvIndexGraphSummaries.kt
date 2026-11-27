@@ -15,7 +15,7 @@ package com.davidtakac.bura.details.uvindex
 import com.davidtakac.bura.forecast.parameters.uvindex.UvIndex
 import com.davidtakac.bura.forecast.parameters.uvindex.UvIndexPeriod
 import com.davidtakac.bura.summary.uvindex.SunProtectionSpan
-import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZonedDateTime
 
 fun getUvIndexGraphSummaries(
@@ -24,17 +24,31 @@ fun getUvIndexGraphSummaries(
 ): List<UvIndexGraphSummary>? {
     val uvIndexDays = uvIndexPeriod.dayPeriodsFrom(now.toLocalDate()) ?: return null
     return uvIndexDays.map { uvIndexDay ->
-        val date = uvIndexDay.first().timeZdt.toLocalDate()
         var isToday = false
         val nowInstant = now.toInstant()
         val representative = uvIndexDay[nowInstant]?.uvIndex?.also { isToday = true } ?: uvIndexDay.maximum
         val protectionSpan = uvIndexDay.getSunProtectionSpan(if (isToday) nowInstant else uvIndexDay.first().timeInstant)!!
-        UvIndexGraphSummary(date, representative, protectionSpan)
+        UvIndexGraphSummary(
+            temporal = if (isToday) {
+                UvIndexDayTemporal.Today(now.toLocalDateTime())
+            } else {
+                UvIndexDayTemporal.OtherDay(uvIndexDay.first().timeZdt.toLocalDateTime())
+            },
+            representative = representative,
+            sunProtectionSpan = protectionSpan
+        )
     }
 }
 
 data class UvIndexGraphSummary(
-    val day: LocalDate,
+    val temporal: UvIndexDayTemporal,
     val representative: UvIndex,
     val sunProtectionSpan: SunProtectionSpan,
 )
+
+sealed interface UvIndexDayTemporal {
+    val dateTime: LocalDateTime
+
+    data class Today(override val dateTime: LocalDateTime) : UvIndexDayTemporal
+    data class OtherDay(override val dateTime: LocalDateTime) : UvIndexDayTemporal
+}

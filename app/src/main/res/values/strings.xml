@@ -87,6 +87,7 @@
     <string name="date_time_pattern_dow">E</string>
     <string name="date_time_pattern_dow_hour_minute">E, HH:mm</string>
     <string name="date_time_pattern_dow_hour_minute_ampm">E, h:mm\u2009a</string>
+    <string name="date_time_pattern_dom_month_year">d MMM yyyy</string>
 
     <string name="precip_mixed">Precipitation</string>
     <string name="precip_rain">Rain</string>
@@ -171,6 +172,13 @@
     <string name="uv_index_protection_value_until">Use sun protection until %s.</string>
     <string name="uv_index_protection_value_until_end_of_day">Use sun protection rest of the day.</string>
     <string name="uv_index_protection_value_none">Low for the rest of the day.</string>
+    <string name="uv_index_protection_value_long_from_until">Sun protection recommended from %1$s to %2$s.</string>
+    <string name="uv_index_protection_value_long_from">Sun protection recommended from %1$s until end of day.</string>
+    <string name="uv_index_protection_value_long_today_from_until">Safe levels right now. Sun protection recommended from %1$s to %2$s.</string>
+    <string name="uv_index_protection_value_long_today_from">Safe levels right now. Sun protection recommended from %1$s until end of day.</string>
+    <string name="uv_index_protection_value_long_until">Sun protection recommended until %1$s.</string>
+    <string name="uv_index_protection_value_long_until_end_of_day">Sun protection recommended for the rest of the day.</string>
+    <string name="uv_index_protection_value_long_none">Safe levels for the rest of the day.</string>
 
     <string name="vis">Visibility</string>
     <string name="vis_unit_m">m</string>
@@ -246,4 +254,5 @@
     <string name="searched_place_edit_tz_no_search_results_value">No matching time zones for \"%1$s\"</string>
     <string name="uvindex_screen_headline_subtitle">World Health Organization UVI</string>
     <string name="uvindex_screen_title">UV Index</string>
+    <string name="uvindex_value_now_with_time">Now, %1$s</string>
 </resources>

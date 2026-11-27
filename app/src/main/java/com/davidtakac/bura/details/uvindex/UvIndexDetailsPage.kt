@@ -40,6 +40,7 @@ import com.davidtakac.bura.details.common.GraphArgs
 import com.davidtakac.bura.details.common.compose.DetailsHeadlineSkeleton
 import com.davidtakac.bura.details.uvindex.compose.UvIndexGraph
 import com.davidtakac.bura.details.uvindex.compose.UvIndexGraphSummary
+import com.davidtakac.bura.details.uvindex.compose.UvIndexProtectionSpan
 import com.davidtakac.bura.forecast.parameters.uvindex.UvIndex
 import java.time.Instant
 
@@ -87,9 +88,11 @@ fun UvIndexDetailsPage(
             )
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(graphLabelSpacing)) {
-                Text(summary.sunProtectionSpan.toString())
-            }
+            UvIndexProtectionSpan(
+                temporal = summary.temporal,
+                span = summary.sunProtectionSpan,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         item {
             Text(
