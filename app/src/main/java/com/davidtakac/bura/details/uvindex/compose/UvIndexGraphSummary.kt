@@ -38,12 +38,11 @@ fun UvIndexGraphSummary(uvIndex: UvIndex, modifier: Modifier = Modifier) {
             ) {
                 Text(
                     uvIndex.valueString(),
-                    style = MaterialTheme.typography.displayMedium,
                     modifier = Modifier.alignByBaseline()
                 )
                 Text(
                     uvIndex.riskString(),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.alignByBaseline()
                 )
             }
