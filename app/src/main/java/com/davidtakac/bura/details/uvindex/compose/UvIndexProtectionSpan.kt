@@ -72,7 +72,11 @@ fun UvIndexProtectionSpan(
                     R.string.uv_index_protection_value_long_until_end_of_day
                 )
                 SunProtectionSpan.None -> stringResource(
-                    R.string.uv_index_protection_value_long_none
+                    if (temporal is UvIndexDayTemporal.Today) {
+                        R.string.uv_index_protection_value_today_none
+                    } else {
+                        R.string.uv_index_protection_value_long_none
+                    }
                 )
             }
         )

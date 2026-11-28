@@ -178,7 +178,8 @@
     <string name="uv_index_protection_value_long_today_from">Safe levels right now. Sun protection recommended from %1$s until end of day.</string>
     <string name="uv_index_protection_value_long_until">Sun protection recommended until %1$s.</string>
     <string name="uv_index_protection_value_long_until_end_of_day">Sun protection recommended for the rest of the day.</string>
-    <string name="uv_index_protection_value_long_none">Safe levels for the rest of the day.</string>
+    <string name="uv_index_protection_value_long_none">Safe levels all day.</string>
+    <string name="uv_index_protection_value_today_none">Safe levels for the rest of the day.</string>
 
     <string name="vis">Visibility</string>
     <string name="vis_unit_m">m</string>
