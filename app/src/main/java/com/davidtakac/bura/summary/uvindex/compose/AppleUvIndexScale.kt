@@ -51,8 +51,8 @@ fun AppleUvIndexScale(now: UvIndex, max: UvIndex, modifier: Modifier = Modifier)
             ))
     ) {
         val nowPerc =
-            if (this.layoutDirection == LayoutDirection.Ltr) now.value / 11.0
-            else 1 - now.value / 11.0
+            if (this.layoutDirection == LayoutDirection.Ltr) now.value / max.value.toDouble()
+            else 1 - now.value / max.value.toDouble()
         val nowStart = (nowPerc.coerceIn(0.0, 1.0) * size.width).toFloat()
         val nowRadius = size.height / 2
         val nowOffset =
@@ -84,7 +84,7 @@ fun AppleUvIndexScale(now: UvIndex, max: UvIndex, modifier: Modifier = Modifier)
 private fun AppleUvIndexPreview() {
     AppTheme {
         AppleUvIndexScale(
-            now = UvIndex(1.0),
+            now = UvIndex(10.0),
             max = UvIndex(16.0),
             modifier = Modifier.width(200.dp)
         )
@@ -97,7 +97,7 @@ private fun AppleUvIndexRtlPreview() {
     AppTheme {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             AppleUvIndexScale(
-                now = UvIndex(1.0),
+                now = UvIndex(5.0),
                 max = UvIndex(16.0),
                 modifier = Modifier.width(200.dp)
             )
