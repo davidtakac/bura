@@ -68,7 +68,7 @@ fun DetailsHeadlineSkeleton(
                 color = shimmerColor,
                 shape = MaterialTheme.shapes.medium,
                 contentPadding = PaddingValues(vertical = 2.dp),
-                modifier = Modifier.width(160.dp)
+                modifier = Modifier.width(120.dp)
             )
         },
         subtitle = {

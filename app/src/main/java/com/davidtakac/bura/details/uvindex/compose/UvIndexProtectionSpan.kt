@@ -14,17 +14,23 @@ package com.davidtakac.bura.details.uvindex.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.davidtakac.bura.R
+import com.davidtakac.bura.common.compose.TextSkeleton
 import com.davidtakac.bura.common.compose.rememberDateTimeDomMonthYearFormatter
 import com.davidtakac.bura.common.compose.rememberDateTimeHourMinuteFormatter
 import com.davidtakac.bura.details.uvindex.UvIndexDayTemporal
 import com.davidtakac.bura.summary.uvindex.SunProtectionSpan
+
+private val textSpacing = 6.dp
 
 @Composable
 fun UvIndexProtectionSpan(
@@ -32,7 +38,7 @@ fun UvIndexProtectionSpan(
     span: SunProtectionSpan,
     modifier: Modifier = Modifier
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
+    Column(verticalArrangement = Arrangement.spacedBy(textSpacing), modifier = modifier) {
         Text(
             when (temporal) {
                 is UvIndexDayTemporal.Today -> stringResource(
@@ -79,6 +85,30 @@ fun UvIndexProtectionSpan(
                     }
                 )
             }
+        )
+    }
+}
+
+@Composable
+fun UvIndexProtectionSpanSkeleton(
+    shimmerColor: State<Color>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(textSpacing),
+        modifier = modifier
+    ) {
+        TextSkeleton(
+            color = shimmerColor,
+            shape = MaterialTheme.shapes.small,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.width(160.dp)
+        )
+        TextSkeleton(
+            color = shimmerColor,
+            shape = MaterialTheme.shapes.small,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.width(160.dp)
         )
     }
 }

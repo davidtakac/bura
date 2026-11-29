@@ -12,17 +12,20 @@
 
 package com.davidtakac.bura.details.uvindex
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.davidtakac.bura.R
+import com.davidtakac.bura.common.compose.animateShimmerColorAsState
 import com.davidtakac.bura.details.common.DetailsScaffold
 import com.davidtakac.bura.details.common.GraphArgs
+import com.davidtakac.bura.details.common.compose.DetailsPageIndicatorSkeleton
 import java.time.LocalDate
 
 @Composable
@@ -41,10 +44,10 @@ fun UvIndexDetailsScreen(
         onBackClick = onBackClick,
         title = { Text(stringResource(R.string.uvindex_screen_title)) },
         pageLoadingIndicator = {
-            // TODO: Actual loading indicator for UVI
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            UvIndexDetailsScreenSkeleton(
+                pageContentPadding = it,
+                modifier = Modifier.fillMaxSize(),
+            )
         },
         page = { contentPadding, listState, page ->
             UvIndexDetailsPage(
@@ -58,4 +61,26 @@ fun UvIndexDetailsScreen(
             )
         }
     )
+}
+
+@Composable
+private fun UvIndexDetailsScreenSkeleton(
+    pageContentPadding: PaddingValues,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        val shimmerColor = animateShimmerColorAsState()
+        DetailsPageIndicatorSkeleton(
+            color = shimmerColor,
+            modifier = Modifier.fillMaxWidth()
+        )
+        HorizontalDivider()
+        UvIndexDetailsPageSkeleton(
+            shimmerColor = shimmerColor,
+            contentPadding = pageContentPadding,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        )
+    }
 }

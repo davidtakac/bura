@@ -16,37 +16,33 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.davidtakac.bura.R
-import com.davidtakac.bura.common.compose.TextSkeleton
 import com.davidtakac.bura.details.common.GraphArgs
+import com.davidtakac.bura.details.common.compose.DetailsCredit
+import com.davidtakac.bura.details.common.compose.DetailsCreditSkeleton
 import com.davidtakac.bura.details.common.compose.DetailsHeadlineSkeleton
 import com.davidtakac.bura.details.uvindex.compose.UvIndexGraph
 import com.davidtakac.bura.details.uvindex.compose.UvIndexGraphSummary
 import com.davidtakac.bura.details.uvindex.compose.UvIndexProtectionSpan
+import com.davidtakac.bura.details.uvindex.compose.UvIndexProtectionSpanSkeleton
 import com.davidtakac.bura.forecast.parameters.uvindex.UvIndex
 import java.time.Instant
 
 private const val graphAspectRatio = 4f / 3f
 private val verticalSpacing = 24.dp
-private val graphLabelSpacing = 8.dp
 
 @Composable
 fun UvIndexDetailsPage(
@@ -95,17 +91,14 @@ fun UvIndexDetailsPage(
             )
         }
         item {
-            Text(
-                text = stringResource(id = R.string.credit_weather),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            DetailsCredit()
         }
     }
 }
 
+// TODO: Generalize the skeleton components as well, graph especially
 @Composable
-fun EssentialGraphPageLoadingIndicator(
+fun UvIndexDetailsPageSkeleton(
     shimmerColor: State<Color>,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
@@ -131,20 +124,16 @@ fun EssentialGraphPageLoadingIndicator(
             )
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(graphLabelSpacing)) {
-                TextSkeleton(
-                    color = shimmerColor,
-                    shape = MaterialTheme.shapes.small,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.width(160.dp)
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(graphAspectRatio)
-                        .background(shape = MaterialTheme.shapes.large, color = shimmerColor.value),
-                )
-            }
+            UvIndexProtectionSpanSkeleton(
+                shimmerColor = shimmerColor,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            DetailsCreditSkeleton(
+                shimmerColor = shimmerColor,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
