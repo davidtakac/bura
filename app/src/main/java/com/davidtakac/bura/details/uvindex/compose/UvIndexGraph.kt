@@ -100,20 +100,21 @@ private fun getValueTicks(
     max: UvIndex,
     resources: Resources
 ): List<ValueTick> {
-    val ticks = mutableListOf(
-        ValueTick(0.0),
-        ValueTick(1.0),
-        ValueTick(2.0, label = resources.getString(R.string.uv_index_risk_low)),
-        ValueTick(3.0),
-        ValueTick(4.0),
-        ValueTick(5.0, label = resources.getString(R.string.uv_index_risk_moderate)),
-        ValueTick(6.0),
-        ValueTick(7.0, label = resources.getString(R.string.uv_index_risk_high)),
-        ValueTick(8.0),
-        ValueTick(9.0),
-        ValueTick(10.0, resources.getString(R.string.uv_index_risk_very_high)),
-        ValueTick(11.0, resources.getString(R.string.uv_index_risk_extreme)),
-    )
+    val ticks = (0..UvIndex.Risk.Extreme.bound)
+        .map { tick ->
+            ValueTick(
+                tick.toDouble(),
+                label = when (tick) {
+                    UvIndex.Risk.Low.bound -> resources.getString(R.string.uv_index_risk_low)
+                    UvIndex.Risk.Moderate.bound -> resources.getString(R.string.uv_index_risk_moderate)
+                    UvIndex.Risk.High.bound -> resources.getString(R.string.uv_index_risk_high)
+                    UvIndex.Risk.VeryHigh.bound -> resources.getString(R.string.uv_index_risk_very_high)
+                    UvIndex.Risk.Extreme.bound -> resources.getString(R.string.uv_index_risk_extreme)
+                    else -> null
+                }
+            )
+        }
+        .toMutableList()
 
     val requiredTicksUntilTop = 2
     val lastTick = ticks.last().value.roundToInt()
