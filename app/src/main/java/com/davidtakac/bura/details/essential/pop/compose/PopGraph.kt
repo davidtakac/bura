@@ -12,6 +12,7 @@
 
 package com.davidtakac.bura.details.essential.pop.compose
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import com.davidtakac.bura.details.common.GraphArgs
 import com.davidtakac.bura.details.common.LineGraph
 import com.davidtakac.bura.details.common.PlotPoint
 import com.davidtakac.bura.details.common.ValueTick
+import com.davidtakac.bura.details.common.compose.GraphContainer
 import com.davidtakac.bura.details.essential.pop.PopGraphPoint
 import com.davidtakac.bura.forecast.parameters.condition.Condition
 import com.davidtakac.bura.forecast.parameters.condition.imageBitmap
@@ -45,30 +47,32 @@ fun PopGraph(
     val context = LocalContext.current
     val plotColor = AppTheme.colors.popColor
     val ticks = (0..120 step 20).map { ValueTick(it.toDouble()) }
-    LineGraph(
-        plotPoints = points.map {
-            PlotPoint(
-                value = it.pop.value.toDouble(),
-                time = it.time
-            )
-        },
-        plotBrush = SolidColor(plotColor),
-        plotUnderfillBrush = SolidColor(plotColor.copy(alpha = args.plotFillAlpha)),
-        valueFormatter = {
-            if (it > 100) {
-                ""
-            } else {
-                Pop(it).string(context, args.numberFormat)
-            }
-        },
-        valueTicks = ticks,
-        gutterIcons = points.map {
-            it.condition.imageBitmap(context, args.icons, args.gutterIconSize)
-        },
-        now = now,
-        args = args,
-        modifier = modifier
-    )
+    GraphContainer(modifier) {
+        LineGraph(
+            plotPoints = points.map {
+                PlotPoint(
+                    value = it.pop.value.toDouble(),
+                    time = it.time
+                )
+            },
+            plotBrush = SolidColor(plotColor),
+            plotUnderfillBrush = SolidColor(plotColor.copy(alpha = args.plotFillAlpha)),
+            valueFormatter = {
+                if (it > 100) {
+                    ""
+                } else {
+                    Pop(it).string(context, args.numberFormat)
+                }
+            },
+            valueTicks = ticks,
+            gutterIcons = points.map {
+                it.condition.imageBitmap(context, args.icons, args.gutterIconSize)
+            },
+            now = now,
+            args = args,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
 }
 
 @Preview
@@ -86,7 +90,9 @@ private fun PopGraphPreview() {
                 )
             },
             args = GraphArgs.rememberDefaultArgs(),
-            modifier = Modifier.width(400.dp).height(300.dp)
+            modifier = Modifier
+                .width(400.dp)
+                .height(300.dp)
         )
     }
 }

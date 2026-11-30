@@ -15,6 +15,7 @@ package com.davidtakac.bura.details.essential.precipitation.compose
 import android.content.res.Resources
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
@@ -40,6 +41,7 @@ import com.davidtakac.bura.details.common.HorizontalAxisDrawLater
 import com.davidtakac.bura.details.common.NiceScale
 import com.davidtakac.bura.details.common.ValueTick
 import com.davidtakac.bura.details.common.VerticalAxisDrawLater
+import com.davidtakac.bura.details.common.compose.GraphContainer
 import com.davidtakac.bura.details.common.drawing.drawGutterIcon
 import com.davidtakac.bura.details.common.drawing.drawMeasuredTickLabel
 import com.davidtakac.bura.details.common.drawing.drawPastOverlay
@@ -84,29 +86,31 @@ fun PrecipitationGraph(
         )
         valueTicks to newMax
     }
-    Canvas(modifier) {
-        val verticalAxisDrawLater = drawPrecipAxis(
-            steps = steps,
-            args = args,
-            unit = unit,
-        )
-        val horizontalAxisDrawLater = drawHorizontalAxisAndBars(
-            now = now,
-            points = points,
-            gutterIcons = points.map {
-                it.cond.imageBitmap(args.context, args.icons, args.gutterIconSize)
-            },
-            max = newMax,
-            rainColor = rainColor,
-            showersColor = showersColor,
-            snowColor = snowColor,
-            args = args
-        )
-        verticalAxisDrawLater.measuredTickLabels.forEach {
-            drawMeasuredTickLabel(args, it)
-        }
-        horizontalAxisDrawLater.nowCenter?.let {
-            drawPastOverlay(nowX = it.x, args = args)
+    GraphContainer(modifier) {
+        Canvas(Modifier.fillMaxSize()) {
+            val verticalAxisDrawLater = drawPrecipAxis(
+                steps = steps,
+                args = args,
+                unit = unit,
+            )
+            val horizontalAxisDrawLater = drawHorizontalAxisAndBars(
+                now = now,
+                points = points,
+                gutterIcons = points.map {
+                    it.cond.imageBitmap(args.context, args.icons, args.gutterIconSize)
+                },
+                max = newMax,
+                rainColor = rainColor,
+                showersColor = showersColor,
+                snowColor = snowColor,
+                args = args
+            )
+            verticalAxisDrawLater.measuredTickLabels.forEach {
+                drawMeasuredTickLabel(args, it)
+            }
+            horizontalAxisDrawLater.nowCenter?.let {
+                drawPastOverlay(nowX = it.x, args = args)
+            }
         }
     }
 }
@@ -282,7 +286,9 @@ private fun PrecipitationGraphPreview(
                     points = state.graphs.first().points,
                     args = GraphArgs.rememberDefaultArgs(),
                     max = state.max,
-                    modifier = Modifier.width(400.dp).height(300.dp)
+                    modifier = Modifier
+                        .width(400.dp)
+                        .height(300.dp)
                 )
             }
         }
@@ -305,7 +311,9 @@ private fun PrecipitationGraphPreviewRtl(
                         points = state.graphs.first().points,
                         args = GraphArgs.rememberDefaultArgs(),
                         max = state.max,
-                        modifier = Modifier.width(400.dp).height(300.dp)
+                        modifier = Modifier
+                            .width(400.dp)
+                            .height(300.dp)
                     )
                 }
             }

@@ -12,33 +12,28 @@
 
 package com.davidtakac.bura.details.essential
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davidtakac.bura.R
 import com.davidtakac.bura.common.compose.TextSkeleton
 import com.davidtakac.bura.details.common.GraphArgs
+import com.davidtakac.bura.details.common.compose.DetailsCredit
 import com.davidtakac.bura.details.common.compose.DetailsHeadlineSkeleton
 import com.davidtakac.bura.details.common.compose.DetailsSectionLabel
+import com.davidtakac.bura.details.common.compose.GraphSkeleton
 import com.davidtakac.bura.details.essential.pop.PopGraph
 import com.davidtakac.bura.details.essential.pop.compose.PopGraph
 import com.davidtakac.bura.details.essential.precipitation.PrecipitationGraph
@@ -54,7 +49,6 @@ import com.davidtakac.bura.forecast.parameters.precipitation.MixedPrecipitation
 import com.davidtakac.bura.forecast.parameters.temperature.Temperature
 import java.time.Instant
 
-private const val graphAspectRatio = 4f / 3f
 private val verticalSpacing = 24.dp
 private val graphLabelSpacing = 8.dp
 
@@ -94,15 +88,7 @@ fun EssentialDetailsPage(
                 min = minTemp,
                 max = maxTemp,
                 args = temperatureArgs,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(graphAspectRatio)
-                    .border(
-                        width = Dp.Hairline,
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    .clip(MaterialTheme.shapes.large)
+                modifier = Modifier.fillMaxWidth()
             )
         }
         item {
@@ -112,15 +98,7 @@ fun EssentialDetailsPage(
                     now = now,
                     points = popGraph.points,
                     args = popArgs,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(graphAspectRatio)
-                        .border(
-                            width = Dp.Hairline,
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        .clip(MaterialTheme.shapes.large)
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -132,15 +110,7 @@ fun EssentialDetailsPage(
                     points = precipGraph.points,
                     max = precipMax,
                     args = precipArgs,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(graphAspectRatio)
-                        .border(
-                            width = Dp.Hairline,
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        .clip(MaterialTheme.shapes.large)
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -158,11 +128,7 @@ fun EssentialDetailsPage(
             }
         }
         item {
-            Text(
-                text = stringResource(id = R.string.credit_weather),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            DetailsCredit(Modifier.fillMaxWidth())
         }
     }
 }
@@ -186,11 +152,9 @@ fun EssentialGraphPageLoadingIndicator(
             )
         }
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(graphAspectRatio)
-                    .background(shape = MaterialTheme.shapes.large, color = shimmerColor.value),
+            GraphSkeleton(
+                shimmerColor = shimmerColor,
+                modifier = Modifier.fillMaxWidth()
             )
         }
         item {
@@ -201,11 +165,9 @@ fun EssentialGraphPageLoadingIndicator(
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.width(160.dp)
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(graphAspectRatio)
-                        .background(shape = MaterialTheme.shapes.large, color = shimmerColor.value),
+                GraphSkeleton(
+                    shimmerColor = shimmerColor,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }

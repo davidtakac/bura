@@ -38,6 +38,7 @@ import com.davidtakac.bura.details.common.GraphArgs
 import com.davidtakac.bura.details.common.LineGraph
 import com.davidtakac.bura.details.common.PlotPoint
 import com.davidtakac.bura.details.common.ValueTick
+import com.davidtakac.bura.details.common.compose.GraphContainer
 import com.davidtakac.bura.details.uvindex.UvIndexGraphPoint
 import com.davidtakac.bura.details.uvindex.UvIndexGraphs
 import com.davidtakac.bura.forecast.parameters.condition.imageBitmap
@@ -58,41 +59,43 @@ fun UvIndexGraph(
     val resources = LocalResources.current
     val ticks = remember(max, resources) { getValueTicks(max, resources) }
     val plotColors = AppTheme.colors.uvIndexColors(to = max)
-    BoxWithConstraints(modifier) {
-        val density = LocalDensity.current
-        val gradientStart = with(density) { maxHeight.toPx() } - args.bottomGutter
-        val gradientEnd = args.topGutter
+    GraphContainer(modifier) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val density = LocalDensity.current
+            val gradientStart = with(density) { maxHeight.toPx() } - args.bottomGutter
+            val gradientEnd = args.topGutter
 
-        val context = LocalContext.current
-        LineGraph(
-            plotPoints = points.map {
-                PlotPoint(
-                    value = it.uvIndex.value.toDouble(),
-                    time = it.time.value
-                )
-            },
-            plotBrush = Brush.verticalGradient(
-                colors = plotColors,
-                startY = gradientStart,
-                endY = gradientEnd
-            ),
-            plotUnderfillBrush = Brush.verticalGradient(
-                colors = plotColors.map { it.copy(alpha = args.plotFillAlpha) },
-                startY = gradientStart,
-                endY = gradientEnd
-            ),
-            gutterIcons = points.map {
-                it.condition.imageBitmap(context, args.icons, args.gutterIconSize)
-            },
-            valueTicks = ticks,
-            valueFormatter = {
-                UvIndex(it).valueString(args.numberFormat)
-            },
-            drawMin = false,
-            now = now,
-            args = args,
-            modifier = Modifier.fillMaxSize()
-        )
+            val context = LocalContext.current
+            LineGraph(
+                plotPoints = points.map {
+                    PlotPoint(
+                        value = it.uvIndex.value.toDouble(),
+                        time = it.time.value
+                    )
+                },
+                plotBrush = Brush.verticalGradient(
+                    colors = plotColors,
+                    startY = gradientStart,
+                    endY = gradientEnd
+                ),
+                plotUnderfillBrush = Brush.verticalGradient(
+                    colors = plotColors.map { it.copy(alpha = args.plotFillAlpha) },
+                    startY = gradientStart,
+                    endY = gradientEnd
+                ),
+                gutterIcons = points.map {
+                    it.condition.imageBitmap(context, args.icons, args.gutterIconSize)
+                },
+                valueTicks = ticks,
+                valueFormatter = {
+                    UvIndex(it).valueString(args.numberFormat)
+                },
+                drawMin = false,
+                now = now,
+                args = args,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
     }
 }
 

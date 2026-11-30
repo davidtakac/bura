@@ -12,28 +12,22 @@
 
 package com.davidtakac.bura.details.uvindex
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.davidtakac.bura.details.common.GraphArgs
 import com.davidtakac.bura.details.common.compose.DetailsCredit
 import com.davidtakac.bura.details.common.compose.DetailsCreditSkeleton
 import com.davidtakac.bura.details.common.compose.DetailsHeadlineSkeleton
+import com.davidtakac.bura.details.common.compose.GraphSkeleton
 import com.davidtakac.bura.details.uvindex.compose.UvIndexGraph
 import com.davidtakac.bura.details.uvindex.compose.UvIndexGraphSummary
 import com.davidtakac.bura.details.uvindex.compose.UvIndexProtectionSpan
@@ -41,7 +35,6 @@ import com.davidtakac.bura.details.uvindex.compose.UvIndexProtectionSpanSkeleton
 import com.davidtakac.bura.forecast.parameters.uvindex.UvIndex
 import java.time.Instant
 
-private const val graphAspectRatio = 4f / 3f
 private val verticalSpacing = 24.dp
 
 @Composable
@@ -72,15 +65,7 @@ fun UvIndexDetailsPage(
                 points = graph.points,
                 max = max,
                 args = args,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(graphAspectRatio)
-                    .border(
-                        width = Dp.Hairline,
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    .clip(MaterialTheme.shapes.large)
+                modifier = Modifier.fillMaxWidth()
             )
         }
         item {
@@ -96,7 +81,6 @@ fun UvIndexDetailsPage(
     }
 }
 
-// TODO: Generalize the skeleton components as well, graph especially
 @Composable
 fun UvIndexDetailsPageSkeleton(
     shimmerColor: State<Color>,
@@ -116,23 +100,21 @@ fun UvIndexDetailsPageSkeleton(
             )
         }
         item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(graphAspectRatio)
-                    .background(shape = MaterialTheme.shapes.large, color = shimmerColor.value),
+            GraphSkeleton(
+                shimmerColor = shimmerColor,
+                modifier = Modifier.fillMaxWidth()
             )
         }
         item {
             UvIndexProtectionSpanSkeleton(
                 shimmerColor = shimmerColor,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
         }
         item {
             DetailsCreditSkeleton(
                 shimmerColor = shimmerColor,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
