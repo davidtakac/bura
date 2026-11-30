@@ -12,15 +12,11 @@
 
 package com.davidtakac.bura.summary.uvindex.compose
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -95,46 +91,52 @@ fun UvIndexSummary(
 private fun UvIndexSummaryPreview() {
     AppTheme {
         Surface {
-            Column(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(16.dp)
-                    .size(200.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                UvIndexSummary(
-                    state = UvIndexSummary(
-                        now = UvIndex(0.0),
-                        max = UvIndex(11.0),
-                        sunProtectionSpan = SunProtectionSpan.FromUntil(
-                            startInclusive = LocalTime.parse("08:00"),
-                            endExclusive = LocalTime.parse("20:00")
-                        )
-                    ),
-                    onClick = {},
-                    modifier = Modifier.fillMaxWidth()
-                )
-                UvIndexSummary(
-                    state = UvIndexSummary(
-                        now = UvIndex(12.0),
-                        max = UvIndex(16.0),
-                        sunProtectionSpan = SunProtectionSpan.Until(
-                            endExclusive = LocalTime.parse("20:00")
-                        )
-                    ),
-                    onClick = {},
-                    modifier = Modifier.fillMaxWidth()
-                )
-                UvIndexSummary(
-                    state = UvIndexSummary(
-                        now = UvIndex(9.0),
-                        max = UvIndex(11.0),
-                        sunProtectionSpan = SunProtectionSpan.UntilEndOfPeriod
-                    ),
-                    onClick = {},
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            UvIndexSummary(
+                state = UvIndexSummary(
+                    now = UvIndex(0.0),
+                    max = UvIndex(11.0),
+                    sunProtectionSpan = SunProtectionSpan.FromUntil(
+                        startInclusive = LocalTime.parse("08:00"),
+                        endExclusive = LocalTime.parse("20:00")
+                    )
+                ),
+                onClick = {},
+                modifier = Modifier.size(200.dp)
+            )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun UvIndexSummaryMoreThanExtreme() {
+    AppTheme {
+        UvIndexSummary(
+            state = UvIndexSummary(
+                now = UvIndex(12.0),
+                max = UvIndex(16.0),
+                sunProtectionSpan = SunProtectionSpan.Until(
+                    endExclusive = LocalTime.parse("20:00")
+                )
+            ),
+            onClick = {},
+            modifier = Modifier.size(200.dp)
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun UvIndexSummaryCloseToExtreme() {
+    AppTheme {
+        UvIndexSummary(
+            state = UvIndexSummary(
+                now = UvIndex(9.0),
+                max = UvIndex(11.0),
+                sunProtectionSpan = SunProtectionSpan.UntilEndOfPeriod
+            ),
+            onClick = {},
+            modifier = Modifier.size(200.dp)
+        )
     }
 }
