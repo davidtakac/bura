@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
+import com.davidtakac.bura.details.common.drawing.MeasuredPlotPoint
 import com.davidtakac.bura.details.common.drawing.closePlotFillPath
 import com.davidtakac.bura.details.common.drawing.drawGutterIcon
 import com.davidtakac.bura.details.common.drawing.drawLabeledPoint
@@ -74,6 +75,9 @@ fun LineGraph(
     gutterIcons: List<ImageBitmap>,
     valueTicks: List<ValueTick>,
     valueFormatter: (Double) -> String,
+    // TODO: Relocate this under the Modifier if it will really remain optional, although I doubt it
+    onScrub: (x: Float, idx: Int) -> Unit = { _, _ -> },
+    onScrubStop: () -> Unit = {},
     now: Instant,
     args: GraphArgs,
     modifier: Modifier = Modifier,
@@ -82,10 +86,14 @@ fun LineGraph(
     plotUnderfillBrush: Brush? = null,
 ) {
     val haptics = LocalHapticFeedback.current
-    var scrubOffset: Offset? by remember { mutableStateOf(null) }
-    LaunchedEffect(scrubOffset) {
-        if (scrubOffset != null) {
+    var scrubbedPoint: MeasuredPlotPoint? by remember { mutableStateOf(null) }
+    LaunchedEffect(scrubbedPoint) {
+        val scrubbedPoint = scrubbedPoint
+        if (scrubbedPoint != null) {
             haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+            onScrub(scrubbedPoint.x, scrubbedPoint.idx)
+        } else {
+            onScrubStop()
         }
     }
 
@@ -103,11 +111,9 @@ fun LineGraph(
                 args = args
             )
         }
-        fun Float.toScrubOffset(): Offset {
+        fun Float.toScrubbedPoint(): MeasuredPlotPoint {
             val xCoercedBetweenGutters = coerceIn(0f, size.width - args.endGutter)
-            return measuredPlot.points
-                .minBy { abs(xCoercedBetweenGutters - it.x) }
-                .let { Offset(it.x, it.y) }
+            return measuredPlot.points.minBy { abs(xCoercedBetweenGutters - it.x) }
         }
         Canvas(
             Modifier
@@ -115,14 +121,14 @@ fun LineGraph(
                 .pointerInput(Unit) {
                     detectDragGesturesAfterLongPress(
                         onDragStart = {
-                            scrubOffset = it.x.toScrubOffset()
+                            scrubbedPoint = it.x.toScrubbedPoint()
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         },
                         onDragEnd = {
-                            scrubOffset = null
+                            scrubbedPoint = null
                         },
                         onDrag = { change, _ ->
-                            scrubOffset = change.position.x.toScrubOffset()
+                            scrubbedPoint = change.position.x.toScrubbedPoint()
                         }
                     )
                 }
@@ -175,7 +181,7 @@ fun LineGraph(
                 drawPastOverlayWithPoint(nowCenter = Offset(it.x, it.y), args)
             }
         }
-        scrubOffset?.round()?.let {
+        scrubbedPoint?.let { Offset(it.x, it.y).round() }?.let {
             // TODO: Generalize centering the scrub line and dot indicator
             Box(
                 Modifier

@@ -14,6 +14,7 @@ package com.davidtakac.bura.details.common
 
 import androidx.compose.ui.geometry.Offset
 
+// TODO: Remove this once it is no longer used by anything (precip graph)
 data class HorizontalAxisDrawLater(
     val nowCenter: Offset?
 )

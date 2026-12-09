@@ -50,8 +50,10 @@ fun measurePlotPoints(
     for (secondsAbsolute in firstInstant.epochSecond..lastInstant.epochSecond step 300) {
         // For each step, see if there's an eligible point to be measured
         points
-            .firstOrNull { it.time.toInstant() == Instant.ofEpochSecond(secondsAbsolute) }
-            ?.let { point ->
+            .indexOfFirst { it.time.toInstant() == Instant.ofEpochSecond(secondsAbsolute) }
+            .takeUnless { it < 0 }
+            ?.let { idx ->
+                val point = points[idx]
                 val percent = (point.value - absMin) / (absMax - absMin)
                 // Flip is necessary because Canvas coordinate system is top to bottom, while real
                 // world graphs are bottom to top
@@ -62,7 +64,7 @@ fun measurePlotPoints(
                 val percentOfTotal = if (layoutDirection == LayoutDirection.Ltr) pointSeconds / totalSeconds.toFloat() else 1 - (pointSeconds / totalSeconds.toFloat())
                 val x = percentOfTotal * plotWidth + xOffset
 
-                val measuredPlotPoint = MeasuredPlotPoint(x, y, point)
+                val measuredPlotPoint = MeasuredPlotPoint(idx, x, y, point)
                 measuredPoints.add(measuredPlotPoint)
 
                 if (point.value < (minPoint?.point?.value ?: Double.MAX_VALUE)) minPoint = measuredPlotPoint
@@ -102,6 +104,7 @@ data class MeasuredPlot(
 )
 
 data class MeasuredPlotPoint(
+    val idx: Int,
     val x: Float,
     val y: Float,
     val point: PlotPoint,

@@ -104,3 +104,8 @@ data class TemperatureGraphPoint(
     val temperature: Temperature,
     val condition: Condition
 )
+
+data class ScrubbedTemperatureGraphPoint(
+    val x: Float,
+    val point: TemperatureGraphPoint
+)

@@ -15,20 +15,30 @@ package com.davidtakac.bura.details.essential
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.davidtakac.bura.R
 import com.davidtakac.bura.common.compose.TextSkeleton
+import com.davidtakac.bura.common.compose.rememberDateTimeHourMinuteFormatter
 import com.davidtakac.bura.details.common.GraphArgs
 import com.davidtakac.bura.details.common.compose.DetailsCredit
 import com.davidtakac.bura.details.common.compose.DetailsHeadlineSkeleton
@@ -41,13 +51,16 @@ import com.davidtakac.bura.details.essential.precipitation.PrecipitationTotal
 import com.davidtakac.bura.details.essential.precipitation.compose.PrecipitationBullets
 import com.davidtakac.bura.details.essential.precipitation.compose.PrecipitationGraph
 import com.davidtakac.bura.details.essential.precipitation.compose.TodayPrecipitationBullets
+import com.davidtakac.bura.details.essential.temperature.ScrubbedTemperatureGraphPoint
 import com.davidtakac.bura.details.essential.temperature.TemperatureGraph
 import com.davidtakac.bura.details.essential.temperature.TemperatureGraphSummary
 import com.davidtakac.bura.details.essential.temperature.compose.TemperatureGraph
 import com.davidtakac.bura.details.essential.temperature.compose.TemperatureGraphSummary
 import com.davidtakac.bura.forecast.parameters.precipitation.MixedPrecipitation
 import com.davidtakac.bura.forecast.parameters.temperature.Temperature
+import com.davidtakac.bura.forecast.parameters.temperature.string
 import java.time.Instant
+import kotlin.math.roundToInt
 
 private val verticalSpacing = 24.dp
 private val graphLabelSpacing = 8.dp
@@ -76,20 +89,30 @@ fun EssentialDetailsPage(
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            TemperatureGraphSummary(
-                state = summary,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        item {
-            TemperatureGraph(
-                now = now,
-                points = temperatureGraph.points,
-                min = minTemp,
-                max = maxTemp,
-                args = temperatureArgs,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Column {
+                var scrubbedPoint: ScrubbedTemperatureGraphPoint? by remember { mutableStateOf(null) }
+                scrubbedPoint?.let {
+                    Column(Modifier.offset { IntOffset(it.x.roundToInt(), 0) }) {
+                        Text(rememberDateTimeHourMinuteFormatter().format(it.point.time.value))
+                        Text(it.point.temperature.string())
+                    }
+                } ?: TemperatureGraphSummary(
+                    state = summary,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(verticalSpacing))
+                TemperatureGraph(
+                    now = now,
+                    points = temperatureGraph.points,
+                    min = minTemp,
+                    max = maxTemp,
+                    onScrub = { scrubbedPoint = it },
+                    onScrubStop = { scrubbedPoint = null },
+                    args = temperatureArgs,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(graphLabelSpacing)) {

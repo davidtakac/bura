@@ -37,6 +37,7 @@ import com.davidtakac.bura.details.common.NiceScale
 import com.davidtakac.bura.details.common.PlotPoint
 import com.davidtakac.bura.details.common.ValueTick
 import com.davidtakac.bura.details.common.compose.GraphContainer
+import com.davidtakac.bura.details.essential.temperature.ScrubbedTemperatureGraphPoint
 import com.davidtakac.bura.details.essential.temperature.TemperatureGraphPoint
 import com.davidtakac.bura.details.essential.temperature.TemperatureGraphs
 import com.davidtakac.bura.forecast.parameters.condition.imageBitmap
@@ -49,6 +50,8 @@ import java.time.Instant
 fun TemperatureGraph(
     now: Instant,
     points: List<TemperatureGraphPoint>,
+    onScrub: (ScrubbedTemperatureGraphPoint) -> Unit,
+    onScrubStop: () -> Unit,
     min: Temperature,
     max: Temperature,
     args: GraphArgs,
@@ -94,6 +97,10 @@ fun TemperatureGraph(
                 valueFormatter = {
                     Temperature(it, unit).string(context, args.numberFormat)
                 },
+                onScrub = { x, idx ->
+                    onScrub(ScrubbedTemperatureGraphPoint(x, points[idx]))
+                },
+                onScrubStop = onScrubStop,
                 now = now,
                 args = args,
                 modifier = Modifier.fillMaxSize()
@@ -143,6 +150,8 @@ private fun TemperatureGraphPreview(
                     args = GraphArgs.rememberDefaultArgs(),
                     min = state.min,
                     max = state.max,
+                    onScrub = {},
+                    onScrubStop = {},
                     modifier = Modifier
                         .width(400.dp)
                         .height(300.dp)
@@ -169,6 +178,8 @@ private fun TemperatureGraphPreviewRtl(
                         args = GraphArgs.rememberDefaultArgs(),
                         min = state.min,
                         max = state.max,
+                        onScrub = {},
+                        onScrubStop = {},
                         modifier = Modifier
                             .width(400.dp)
                             .height(300.dp)
