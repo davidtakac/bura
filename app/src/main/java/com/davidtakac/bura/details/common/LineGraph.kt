@@ -127,6 +127,7 @@ fun LineGraph(
                 // Case where the user hits a point exactly
                 measuredPlot.points[closestPointIdx].copy(x = scrubbedX)
             } else {
+                // TODO: Fix this for RTL
                 // Case where the user hits a spot between points
                 val p1 = measuredPlot.points[closestPointIdx]
                 val p2 = if (minDeltaX < 0f) {
