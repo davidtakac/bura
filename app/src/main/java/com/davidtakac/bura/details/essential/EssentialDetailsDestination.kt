@@ -19,7 +19,16 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.davidtakac.bura.navigation.DetailsDestination
+import com.davidtakac.bura.navigation.DetailsDestinationDefinition
 import java.time.LocalDate
+
+object EssentialDetailsDestinationDefinition : DetailsDestinationDefinition {
+    override val id: String = "essential-details"
+}
+
+class EssentialDetailsDestination(initialDay: LocalDate? = null) :
+    DetailsDestination(EssentialDetailsDestinationDefinition, initialDay)
 
 @Composable
 fun EssentialDetailsDestination(

@@ -16,7 +16,15 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.davidtakac.bura.navigation.NoArgDestination
+import com.davidtakac.bura.navigation.NoArgDestinationDefinition
 import com.davidtakac.bura.places.picker.PlacePickerViewModel
+
+object SearchedPlaceEditDestinationDefinition : NoArgDestinationDefinition {
+    override val id: String = "searched-place-edit"
+}
+
+object SearchedPlaceEditDestination : NoArgDestination(SearchedPlaceEditDestinationDefinition)
 
 @Composable
 fun SearchedPlaceEditDestination(

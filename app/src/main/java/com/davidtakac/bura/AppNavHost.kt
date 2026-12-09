@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -25,13 +26,21 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.davidtakac.bura.details.essential.EssentialDetailsDestination
+import com.davidtakac.bura.details.essential.EssentialDetailsDestinationDefinition
 import com.davidtakac.bura.details.uvindex.UvIndexDetailsDestination
+import com.davidtakac.bura.details.uvindex.UvIndexDetailsDestinationDefinition
+import com.davidtakac.bura.navigation.navigateToDestination
 import com.davidtakac.bura.places.picker.PlacePickerViewModel
 import com.davidtakac.bura.places.search.compose.SearchedPlaceEditDestination
+import com.davidtakac.bura.places.search.compose.SearchedPlaceEditDestinationDefinition
 import com.davidtakac.bura.settings.SettingsDestination
+import com.davidtakac.bura.settings.SettingsDestinationDefinition
 import com.davidtakac.bura.summary.SummaryDestination
+import com.davidtakac.bura.summary.SummaryDestinationDefinition
 import com.davidtakac.bura.theme.NavBarProtectionColor
 import com.davidtakac.bura.theme.Theme
+import com.davidtakac.bura.unexpectederror.UnexpectedErrorDestination
+import com.davidtakac.bura.unexpectederror.UnexpectedErrorDestinationDefinition
 import com.davidtakac.bura.unexpectederror.UnexpectedErrorScreen
 import com.davidtakac.bura.unexpectederror.UnexpectedErrorUiState
 import com.davidtakac.bura.unexpectederror.UnexpectedErrorViewModel
@@ -48,7 +57,7 @@ fun AppNavHost(
     val unexpectedErrorState = unexpectedErrorVM.state.collectAsStateWithLifecycle().value
     LaunchedEffect(unexpectedErrorState) {
         if (unexpectedErrorState is UnexpectedErrorUiState.Ongoing) {
-            controller.navigate("unexpected-error") {
+            controller.navigateToDestination(UnexpectedErrorDestination) {
                 popUpTo(controller.graph.startDestinationId) {
                     inclusive = true
                 }
@@ -64,34 +73,34 @@ fun AppNavHost(
         onDispose { controller.removeOnDestinationChangedListener(listener) }
     }
 
-    NavHost(navController = controller, startDestination = "summary") {
-        composable("summary") {
+    NavHost(navController = controller, startDestination = SummaryDestinationDefinition.id) {
+        composable(SummaryDestinationDefinition.routeDef) {
             SummaryDestination(
                 onHourlySectionClick = {
-                    controller.navigate("essential-graphs")
+                    controller.navigateToDestination(EssentialDetailsDestination())
                 },
                 onDayClick = {
-                    controller.navigate("essential-graphs?initialDay=$it")
+                    controller.navigateToDestination(EssentialDetailsDestination(initialDay = it))
                 },
                 onSettingsButtonClick = {
-                    controller.navigate("settings")
+                    controller.navigateToDestination(SettingsDestination)
                 },
                 onPrecipitationClick = {
-                    controller.navigate("essential-graphs")
+                    controller.navigateToDestination(EssentialDetailsDestination())
                 },
                 onUvIndexClick = {
-                    controller.navigate("uvindex-graphs")
+                    controller.navigateToDestination(UvIndexDetailsDestination())
                 },
                 onSearchedPlaceEditRequest = {
-                    controller.navigate("searched-place-edit")
+                    controller.navigateToDestination(SearchedPlaceEditDestination)
                 },
                 onBackgroundColorChange = onBackgroundColorChange,
             )
         }
-        composable("searched-place-edit") { backStackEntry ->
+        composable(SearchedPlaceEditDestinationDefinition.routeDef) { backStackEntry ->
             val viewModel = viewModel<PlacePickerViewModel>(
                 viewModelStoreOwner = remember(backStackEntry) {
-                    controller.getBackStackEntry("summary")
+                    controller.getBackStackEntry(SummaryDestinationDefinition.id)
                 },
                 factory = PlacePickerViewModel.Factory,
             )
@@ -101,51 +110,38 @@ fun AppNavHost(
             )
         }
         composable(
-            route = "essential-graphs?initialDay={initialDay}",
-            arguments = listOf(
-                navArgument("initialDay") {
-                    nullable = true
-                    defaultValue = null
-                    type = NavType.StringType
-                }
-            )
+            route = EssentialDetailsDestinationDefinition.routeDef,
+            arguments = EssentialDetailsDestinationDefinition.argDef
         ) { backStackEntry ->
             EssentialDetailsDestination(
-                initialDay = backStackEntry.arguments?.getString("initialDay")?.let(LocalDate::parse),
+                initialDay = EssentialDetailsDestinationDefinition.parseInitialDay(backStackEntry),
                 onSelectPlaceClick = controller::navigateUp,
                 onBackClick = controller::navigateUp
             )
         }
-        // TODO: Generalize this destination somehow?
         composable(
-            route = "uvindex-graphs?initialDay={initialDay}",
-            arguments = listOf(
-                navArgument("initialDay") {
-                    nullable = true
-                    defaultValue = null
-                    type = NavType.StringType
-                }
-            )
+            route = UvIndexDetailsDestinationDefinition.routeDef,
+            arguments = UvIndexDetailsDestinationDefinition.argDef
         ) { backStackEntry ->
             UvIndexDetailsDestination(
-                initialDay = backStackEntry.arguments?.getString("initialDay")?.let(LocalDate::parse),
+                initialDay = UvIndexDetailsDestinationDefinition.parseInitialDay(backStackEntry),
                 onSelectPlaceClick = controller::navigateUp,
                 onBackClick = controller::navigateUp
             )
         }
-        composable("settings") {
+        composable(SettingsDestinationDefinition.routeDef) {
             SettingsDestination(
                 theme = theme,
                 onThemeClick = onThemeClick,
                 onBackClick = controller::navigateUp
             )
         }
-        composable("unexpected-error") {
+        composable(UnexpectedErrorDestinationDefinition.routeDef) {
             UnexpectedErrorScreen(
                 cause = (unexpectedErrorState as UnexpectedErrorUiState.Ongoing).cause,
                 onGoHomeClick = {
                     unexpectedErrorVM.consumeError()
-                    controller.navigate("summary") {
+                    controller.navigateToDestination(SummaryDestination) {
                         popUpTo(controller.graph.id) {
                             inclusive = true
                         }
@@ -153,5 +149,41 @@ fun AppNavHost(
                 }
             )
         }
+    }
+}
+
+interface Destination {
+    val routeId: String
+    val routeDef: String
+    val argDef: List<NamedNavArgument>
+    val route: String
+}
+
+abstract class NoArgDestination : Destination {
+    override val routeDef: String = routeId
+    override val argDef: List<NamedNavArgument> = listOf()
+    override val route: String = routeId
+}
+
+fun NavController.navigate(destination: Destination) =
+    navigate(destination.route)
+
+sealed interface AppDestinations {
+    data object Summary : NoArgDestination() {
+        override val routeId: String = "summary"
+    }
+
+    data class EssentialDetails(val initialDay: LocalDate?) : Destination {
+        private val argName: String = "initialDay"
+        override val routeId: String = "essential-details"
+        override val routeDef: String = "$routeId?$argName={$argName}"
+        override val argDef: List<NamedNavArgument> = listOf(
+            navArgument(argName) {
+                nullable = true
+                defaultValue = null
+                type = NavType.StringType
+            }
+        )
+        override val route: String = "$routeId?$argName=${initialDay}"
     }
 }

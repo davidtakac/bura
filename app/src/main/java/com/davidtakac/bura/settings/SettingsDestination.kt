@@ -16,7 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.davidtakac.bura.navigation.NoArgDestination
+import com.davidtakac.bura.navigation.NoArgDestinationDefinition
 import com.davidtakac.bura.theme.Theme
+
+object SettingsDestinationDefinition : NoArgDestinationDefinition {
+    override val id: String = "settings"
+}
+
+object SettingsDestination : NoArgDestination(SettingsDestinationDefinition)
 
 @Composable
 fun SettingsDestination(theme: Theme, onThemeClick: (Theme) -> Unit, onBackClick: () -> Unit) {

@@ -21,9 +21,17 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidtakac.bura.common.compose.rememberAppLocale
+import com.davidtakac.bura.navigation.NoArgDestination
+import com.davidtakac.bura.navigation.NoArgDestinationDefinition
 import com.davidtakac.bura.places.picker.PlacePickerViewModel
 import com.davidtakac.bura.theme.NavBarProtectionColor
 import java.time.LocalDate
+
+object SummaryDestinationDefinition : NoArgDestinationDefinition {
+    override val id: String = "summary"
+}
+
+object SummaryDestination : NoArgDestination(SummaryDestinationDefinition)
 
 @Composable
 fun SummaryDestination(

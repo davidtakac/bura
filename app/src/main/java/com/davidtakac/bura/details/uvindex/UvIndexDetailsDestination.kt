@@ -19,7 +19,16 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.davidtakac.bura.navigation.DetailsDestination
+import com.davidtakac.bura.navigation.DetailsDestinationDefinition
 import java.time.LocalDate
+
+object UvIndexDetailsDestinationDefinition : DetailsDestinationDefinition {
+    override val id: String = "uv-index-details"
+}
+
+class UvIndexDetailsDestination(initialDay: LocalDate? = null) :
+    DetailsDestination(UvIndexDetailsDestinationDefinition, initialDay)
 
 @Composable
 fun UvIndexDetailsDestination(
