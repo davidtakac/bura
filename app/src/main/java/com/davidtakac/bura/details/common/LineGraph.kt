@@ -90,7 +90,6 @@ fun LineGraph(
     LaunchedEffect(scrubbedPoint) {
         val scrubbedPoint = scrubbedPoint
         if (scrubbedPoint != null) {
-            haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
             onScrub(scrubbedPoint.x, scrubbedPoint.idx)
         } else {
             onScrubStop()
@@ -112,8 +111,32 @@ fun LineGraph(
             )
         }
         fun Float.toScrubbedPoint(): MeasuredPlotPoint {
-            val xCoercedBetweenGutters = coerceIn(0f, size.width - args.endGutter)
-            return measuredPlot.points.minBy { abs(xCoercedBetweenGutters - it.x) }
+            val scrubbedX = coerceIn(0f, size.width - args.endGutter)
+            var minDeltaX = Float.MAX_VALUE
+            var closestPointIdx = 0
+
+            measuredPlot.points.forEachIndexed { idx, point ->
+                val deltaX = scrubbedX - point.x
+                if (abs(deltaX) < minDeltaX) {
+                    minDeltaX = deltaX
+                    closestPointIdx = idx
+                }
+            }
+
+            return if (minDeltaX == 0f) {
+                // Case where the user hits a point exactly
+                measuredPlot.points[closestPointIdx].copy(x = scrubbedX)
+            } else {
+                // Case where the user hits a spot between points
+                val p1 = measuredPlot.points[closestPointIdx]
+                val p2 = if (minDeltaX < 0f) {
+                    measuredPlot.points[closestPointIdx - 1]
+                } else {
+                    measuredPlot.points[closestPointIdx + 1]
+                }
+                val scrubbedY = p1.y + (scrubbedX - p1.x) * (p2.y - p1.y) / (p2.x - p1.x)
+                p1.copy(x = scrubbedX, y = scrubbedY)
+            }
         }
         Canvas(
             Modifier
