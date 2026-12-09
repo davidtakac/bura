@@ -19,6 +19,6 @@ interface NoArgDestinationDefinition : DestinationDefinition {
     override val argDef: List<NamedNavArgument> get() = emptyList()
 }
 
-abstract class NoArgDestination(definition: NoArgDestinationDefinition) : Destination {
+abstract class NoArgDestination(override val definition: NoArgDestinationDefinition) : Destination {
     override val navRoute: String = definition.id
 }

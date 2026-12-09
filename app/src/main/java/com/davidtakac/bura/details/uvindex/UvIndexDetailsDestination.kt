@@ -21,18 +21,18 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidtakac.bura.navigation.DetailsDestination
 import com.davidtakac.bura.navigation.DetailsDestinationDefinition
-import java.time.LocalDate
 
 object UvIndexDetailsDestinationDefinition : DetailsDestinationDefinition {
     override val id: String = "uv-index-details"
 }
 
-class UvIndexDetailsDestination(initialDay: LocalDate? = null) :
-    DetailsDestination(UvIndexDetailsDestinationDefinition, initialDay)
+class UvIndexDetailsDestination(initialPage: Int = 0) :
+    DetailsDestination(UvIndexDetailsDestinationDefinition, initialPage)
 
 @Composable
 fun UvIndexDetailsDestination(
-    initialDay: LocalDate?,
+    initialPage: Int,
+    onDetailsDestinationClick: (DetailsDestination) -> Unit,
     onSelectPlaceClick: () -> Unit,
     onBackClick: () -> Unit
 ) {
@@ -49,8 +49,9 @@ fun UvIndexDetailsDestination(
     }
 
     UvIndexDetailsScreen(
-        initialDay = initialDay,
+        initialPage = initialPage,
         state = viewModel.state.collectAsState().value,
+        onDetailsDestinationClick = onDetailsDestinationClick,
         onTryAgainClick = viewModel::getGraphs,
         onSelectPlaceClick = onSelectPlaceClick,
         onBackClick = onBackClick

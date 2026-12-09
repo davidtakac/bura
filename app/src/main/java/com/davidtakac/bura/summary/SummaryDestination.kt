@@ -25,18 +25,17 @@ import com.davidtakac.bura.navigation.NoArgDestination
 import com.davidtakac.bura.navigation.NoArgDestinationDefinition
 import com.davidtakac.bura.places.picker.PlacePickerViewModel
 import com.davidtakac.bura.theme.NavBarProtectionColor
-import java.time.LocalDate
 
 object SummaryDestinationDefinition : NoArgDestinationDefinition {
     override val id: String = "summary"
 }
 
-object SummaryDestination : NoArgDestination(SummaryDestinationDefinition)
+class SummaryDestination : NoArgDestination(SummaryDestinationDefinition)
 
 @Composable
 fun SummaryDestination(
     onHourlySectionClick: () -> Unit,
-    onDayClick: (LocalDate) -> Unit,
+    onDayClick: (Int) -> Unit,
     onSettingsButtonClick: () -> Unit,
     onPrecipitationClick: () -> Unit,
     onUvIndexClick: () -> Unit,

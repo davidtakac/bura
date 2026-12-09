@@ -21,18 +21,18 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidtakac.bura.navigation.DetailsDestination
 import com.davidtakac.bura.navigation.DetailsDestinationDefinition
-import java.time.LocalDate
 
 object EssentialDetailsDestinationDefinition : DetailsDestinationDefinition {
     override val id: String = "essential-details"
 }
 
-class EssentialDetailsDestination(initialDay: LocalDate? = null) :
-    DetailsDestination(EssentialDetailsDestinationDefinition, initialDay)
+class EssentialDetailsDestination(initialPage: Int = 0) :
+    DetailsDestination(EssentialDetailsDestinationDefinition, initialPage)
 
 @Composable
 fun EssentialDetailsDestination(
-    initialDay: LocalDate?,
+    initialPage: Int,
+    onDetailsDestinationClick: (DetailsDestination) -> Unit,
     onSelectPlaceClick: () -> Unit,
     onBackClick: () -> Unit
 ) {
@@ -50,8 +50,9 @@ fun EssentialDetailsDestination(
     }
 
     EssentialDetailsScreen(
-        initialDay = initialDay,
+        initialPage = initialPage,
         state = viewModel.state.collectAsState().value,
+        onDetailsDestinationClick = onDetailsDestinationClick,
         onTryAgainClick = viewModel::getGraphs,
         onSelectPlaceClick = onSelectPlaceClick,
         onBackClick = onBackClick

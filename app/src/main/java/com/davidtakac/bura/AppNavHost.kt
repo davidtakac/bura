@@ -30,6 +30,7 @@ import com.davidtakac.bura.details.essential.EssentialDetailsDestinationDefiniti
 import com.davidtakac.bura.details.uvindex.UvIndexDetailsDestination
 import com.davidtakac.bura.details.uvindex.UvIndexDetailsDestinationDefinition
 import com.davidtakac.bura.navigation.navigateToDestination
+import com.davidtakac.bura.navigation.swapDetailsDestination
 import com.davidtakac.bura.places.picker.PlacePickerViewModel
 import com.davidtakac.bura.places.search.compose.SearchedPlaceEditDestination
 import com.davidtakac.bura.places.search.compose.SearchedPlaceEditDestinationDefinition
@@ -57,7 +58,7 @@ fun AppNavHost(
     val unexpectedErrorState = unexpectedErrorVM.state.collectAsStateWithLifecycle().value
     LaunchedEffect(unexpectedErrorState) {
         if (unexpectedErrorState is UnexpectedErrorUiState.Ongoing) {
-            controller.navigateToDestination(UnexpectedErrorDestination) {
+            controller.navigateToDestination(UnexpectedErrorDestination()) {
                 popUpTo(controller.graph.startDestinationId) {
                     inclusive = true
                 }
@@ -80,10 +81,10 @@ fun AppNavHost(
                     controller.navigateToDestination(EssentialDetailsDestination())
                 },
                 onDayClick = {
-                    controller.navigateToDestination(EssentialDetailsDestination(initialDay = it))
+                    controller.navigateToDestination(EssentialDetailsDestination(initialPage = it))
                 },
                 onSettingsButtonClick = {
-                    controller.navigateToDestination(SettingsDestination)
+                    controller.navigateToDestination(SettingsDestination())
                 },
                 onPrecipitationClick = {
                     controller.navigateToDestination(EssentialDetailsDestination())
@@ -92,7 +93,7 @@ fun AppNavHost(
                     controller.navigateToDestination(UvIndexDetailsDestination())
                 },
                 onSearchedPlaceEditRequest = {
-                    controller.navigateToDestination(SearchedPlaceEditDestination)
+                    controller.navigateToDestination(SearchedPlaceEditDestination())
                 },
                 onBackgroundColorChange = onBackgroundColorChange,
             )
@@ -114,7 +115,8 @@ fun AppNavHost(
             arguments = EssentialDetailsDestinationDefinition.argDef
         ) { backStackEntry ->
             EssentialDetailsDestination(
-                initialDay = EssentialDetailsDestinationDefinition.parseInitialDay(backStackEntry),
+                initialPage = EssentialDetailsDestinationDefinition.parseInitialPage(backStackEntry),
+                onDetailsDestinationClick = controller::swapDetailsDestination,
                 onSelectPlaceClick = controller::navigateUp,
                 onBackClick = controller::navigateUp
             )
@@ -124,7 +126,8 @@ fun AppNavHost(
             arguments = UvIndexDetailsDestinationDefinition.argDef
         ) { backStackEntry ->
             UvIndexDetailsDestination(
-                initialDay = UvIndexDetailsDestinationDefinition.parseInitialDay(backStackEntry),
+                initialPage = UvIndexDetailsDestinationDefinition.parseInitialPage(backStackEntry),
+                onDetailsDestinationClick = controller::swapDetailsDestination,
                 onSelectPlaceClick = controller::navigateUp,
                 onBackClick = controller::navigateUp
             )
@@ -141,7 +144,7 @@ fun AppNavHost(
                 cause = (unexpectedErrorState as UnexpectedErrorUiState.Ongoing).cause,
                 onGoHomeClick = {
                     unexpectedErrorVM.consumeError()
-                    controller.navigateToDestination(SummaryDestination) {
+                    controller.navigateToDestination(SummaryDestination()) {
                         popUpTo(controller.graph.id) {
                             inclusive = true
                         }

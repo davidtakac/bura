@@ -21,12 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.davidtakac.bura.summary.daily.DailySummary
-import java.time.LocalDate
 
 @Composable
 fun DailySummaryColumn(
     state: DailySummary,
-    onDayClick: (LocalDate) -> Unit,
+    onDayClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier) {
@@ -41,7 +40,7 @@ fun DailySummaryColumn(
                     state.days.lastIndex -> DaySummaryPosition.Last
                     else -> DaySummaryPosition.Middle
                 },
-                onClick = { onDayClick(day.time) }
+                onClick = { onDayClick(index) }
             )
         }
     }

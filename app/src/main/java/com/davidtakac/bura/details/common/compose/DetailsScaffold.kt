@@ -10,11 +10,15 @@
  * You should have received a copy of the GNU General Public License along with Bura. If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.davidtakac.bura.details.common
+package com.davidtakac.bura.details.common.compose
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,29 +28,41 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.davidtakac.bura.R
 import com.davidtakac.bura.common.compose.FailedToDownloadErrorScreen
 import com.davidtakac.bura.common.compose.NoSelectedPlaceErrorScreen
 import com.davidtakac.bura.common.compose.OutdatedErrorScreen
-import com.davidtakac.bura.details.common.compose.DetailsPageIndicator
+import com.davidtakac.bura.details.common.DetailsState
+import com.davidtakac.bura.details.essential.EssentialDetailsDestination
+import com.davidtakac.bura.details.uvindex.UvIndexDetailsDestination
+import com.davidtakac.bura.navigation.DetailsDestination
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -54,19 +70,29 @@ import java.time.LocalDate
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailsScaffold(
-    initialDay: LocalDate?,
+    initialPage: Int,
+    destinationId: String,
     state: DetailsState,
+    onDetailsDestinationClick: (DetailsDestination) -> Unit,
     onTryAgainClick: () -> Unit,
     onSelectPlaceClick: () -> Unit,
     onBackClick: () -> Unit,
     title: @Composable () -> Unit,
     pageLoadingIndicator: @Composable (PaddingValues) -> Unit,
-    page: @Composable (PaddingValues, LazyListState, Int) -> Unit,
+    pageContent: @Composable (PaddingValues, LazyListState, Int) -> Unit,
 ) {
+    var initialPageOfClickedDetailsDestination by remember { mutableIntStateOf(initialPage) }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = title,
+                title = {
+                    DetailsTitle(
+                        initialPageOfClickedDestination = initialPageOfClickedDetailsDestination,
+                        currentDestinationId = destinationId,
+                        onDetailsDestinationClick = onDetailsDestinationClick,
+                        title = title,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -97,11 +123,14 @@ fun DetailsScaffold(
             )
             when (it) {
                 is DetailsState.Success -> DetailsPager(
-                    initialDay = initialDay,
+                    initialPage = initialPage,
                     days = it.days,
                     modifier = Modifier.fillMaxSize(),
-                    page = { listState, idx ->
-                        page(contentPadding, listState, idx)
+                    onPageChange = {
+                        initialPageOfClickedDetailsDestination = it
+                    },
+                    pageContent = { listState, idx ->
+                        pageContent(contentPadding, listState, idx)
                     }
                 )
 
@@ -129,14 +158,17 @@ fun DetailsScaffold(
 
 @Composable
 private fun DetailsPager(
-    initialDay: LocalDate?,
+    initialPage: Int,
     days: List<LocalDate>,
-    page: @Composable (LazyListState, Int) -> Unit,
+    pageContent: @Composable (LazyListState, Int) -> Unit,
+    onPageChange: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        val pagerState = rememberPagerState(initialPage = initialDay?.let { days.indexOf(it) } ?: 0) { days.size }
+        val pagerState = rememberPagerState(initialPage = initialPage) { days.size }
         val currentIdx by remember { derivedStateOf { pagerState.currentPage } }
+        LaunchedEffect(currentIdx) { onPageChange(currentIdx) }
+
         val scope = rememberCoroutineScope()
         DetailsPageIndicator(
             state = days,
@@ -176,7 +208,84 @@ private fun DetailsPager(
                         }
                     }
             }
-            page(listState, idx)
+            pageContent(listState, idx)
         }
     }
 }
+
+@Composable
+private fun DetailsTitle(
+    initialPageOfClickedDestination: Int,
+    currentDestinationId: String,
+    onDetailsDestinationClick: (DetailsDestination) -> Unit,
+    title: @Composable () -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val rotationDegrees by animateFloatAsState(targetValue = if (expanded) 180f else 0f)
+    Row(
+        modifier = Modifier.clip(MaterialTheme.shapes.small).clickable { expanded = !expanded },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        title()
+        Icon(
+            painterResource(R.drawable.arrow_drop_down),
+            contentDescription = null,
+            modifier = Modifier.rotate(rotationDegrees)
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            rememberDropdownMenuItems(currentDestinationId, initialPageOfClickedDestination).forEach {
+                DropdownMenuItem(
+                    leadingIcon = {
+                        if (it.isCurrentDestination) Icon(
+                            painterResource(R.drawable.check),
+                            contentDescription = null
+                        )
+                    },
+                    text = { Text(stringResource(it.title)) },
+                    onClick = {
+                        if (it.destination.definition.id != currentDestinationId) {
+                            onDetailsDestinationClick(it.destination)
+                        }
+                        expanded = !expanded
+                    }
+                )
+            }
+        }
+    }
+}
+
+private data class DropdownMenuItemState(
+    val destination: DetailsDestination,
+    val isCurrentDestination: Boolean,
+    @StringRes val title: Int
+) {
+    constructor(destination: DetailsDestination, currentDestinationId: String, title: Int) :
+            this(
+                destination = destination,
+                isCurrentDestination = destination.definition.id == currentDestinationId,
+                title = title
+            )
+}
+
+@Composable
+private fun rememberDropdownMenuItems(
+    currentDestinationId: String,
+    initialPageOfClickedDestination: Int
+) =
+    remember(currentDestinationId, initialPageOfClickedDestination) {
+        listOf(
+            DropdownMenuItemState(
+                destination = EssentialDetailsDestination(initialPageOfClickedDestination),
+                currentDestinationId = currentDestinationId,
+                title = R.string.cond_screen_title
+            ),
+            DropdownMenuItemState(
+                destination = UvIndexDetailsDestination(initialPageOfClickedDestination),
+                currentDestinationId = currentDestinationId,
+                title = R.string.uvindex_screen_title
+            )
+        )
+    }

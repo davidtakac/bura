@@ -14,27 +14,31 @@ package com.davidtakac.bura.navigation
 
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import java.time.LocalDate
+import com.davidtakac.bura.summary.SummaryDestinationDefinition
 
 interface DetailsDestinationDefinition : DestinationDefinition {
-    val initialDayArgName: String get() = "initialDay"
-    override val routeDef: String get() = "$id?$initialDayArgName={$initialDayArgName}"
+    val initialPageArgName: String get() = "initialPage"
+    override val routeDef: String get() = "$id/{$initialPageArgName}"
     override val argDef: List<NamedNavArgument> get() = listOf(
-        navArgument(initialDayArgName) {
-            nullable = true
-            defaultValue = null
-            type = NavType.StringType
+        navArgument(initialPageArgName) {
+            type = NavType.IntType
         }
     )
-    fun parseInitialDay(backStackEntry: NavBackStackEntry): LocalDate? =
-        backStackEntry.arguments?.getString(initialDayArgName)?.let(LocalDate::parse)
+    fun parseInitialPage(backStackEntry: NavBackStackEntry): Int =
+        backStackEntry.arguments?.getInt(initialPageArgName)!!
 }
 
 abstract class DetailsDestination(
-    definition: DetailsDestinationDefinition,
-    initialDay: LocalDate?
+    override val definition: DetailsDestinationDefinition,
+    initialPage: Int
 ) : Destination {
-    override val navRoute: String = "${definition.id}?${definition.initialDayArgName}=$initialDay"
+    override val navRoute: String = "${definition.id}/$initialPage"
 }
+
+fun NavController.swapDetailsDestination(with: DetailsDestination) =
+    navigateToDestination(destination = with) {
+        popUpTo(SummaryDestinationDefinition.id)
+    }

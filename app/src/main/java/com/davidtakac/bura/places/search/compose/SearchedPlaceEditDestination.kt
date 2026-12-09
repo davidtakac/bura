@@ -24,7 +24,7 @@ object SearchedPlaceEditDestinationDefinition : NoArgDestinationDefinition {
     override val id: String = "searched-place-edit"
 }
 
-object SearchedPlaceEditDestination : NoArgDestination(SearchedPlaceEditDestinationDefinition)
+class SearchedPlaceEditDestination : NoArgDestination(SearchedPlaceEditDestinationDefinition)
 
 @Composable
 fun SearchedPlaceEditDestination(

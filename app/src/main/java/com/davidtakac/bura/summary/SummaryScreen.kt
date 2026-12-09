@@ -59,14 +59,13 @@ import com.davidtakac.bura.summary.uvindex.compose.UvIndexSummary
 import com.davidtakac.bura.summary.visibility.compose.VisibilitySummary
 import com.davidtakac.bura.summary.wind.compose.WindSummary
 import com.davidtakac.bura.theme.NavBarProtectionColor
-import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SummaryScreen(
     summaryState: SummaryState,
     onHourlySectionClick: () -> Unit,
-    onDayClick: (date: LocalDate) -> Unit,
+    onDayClick: (Int) -> Unit,
     onSettingsButtonClick: () -> Unit,
     onPrecipitationClick: () -> Unit,
     onUvIndexClick: () -> Unit,
@@ -169,7 +168,7 @@ fun SummaryScreen(
 private fun SummaryGrid(
     state: SummaryState.Success,
     onHourlyClick: () -> Unit,
-    onDayClick: (date: LocalDate) -> Unit,
+    onDayClick: (Int) -> Unit,
     onPrecipitationClick: () -> Unit,
     onUvIndexClick: () -> Unit,
     contentPadding: PaddingValues,

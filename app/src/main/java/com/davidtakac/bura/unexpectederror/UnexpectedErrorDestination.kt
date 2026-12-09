@@ -19,4 +19,4 @@ object UnexpectedErrorDestinationDefinition : NoArgDestinationDefinition {
     override val id: String = "unexpected-error"
 }
 
-object UnexpectedErrorDestination : NoArgDestination(UnexpectedErrorDestinationDefinition)
+class UnexpectedErrorDestination : NoArgDestination(UnexpectedErrorDestinationDefinition)

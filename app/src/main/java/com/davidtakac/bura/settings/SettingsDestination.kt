@@ -24,7 +24,7 @@ object SettingsDestinationDefinition : NoArgDestinationDefinition {
     override val id: String = "settings"
 }
 
-object SettingsDestination : NoArgDestination(SettingsDestinationDefinition)
+class SettingsDestination : NoArgDestination(SettingsDestinationDefinition)
 
 @Composable
 fun SettingsDestination(theme: Theme, onThemeClick: (Theme) -> Unit, onBackClick: () -> Unit) {

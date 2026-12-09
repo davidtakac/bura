@@ -17,6 +17,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavOptionsBuilder
 
 interface Destination {
+    val definition: DestinationDefinition
     val navRoute: String
 }
 
