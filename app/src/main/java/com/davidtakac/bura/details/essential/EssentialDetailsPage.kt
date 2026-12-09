@@ -14,6 +14,7 @@ package com.davidtakac.bura.details.essential
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,8 +40,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.davidtakac.bura.R
 import com.davidtakac.bura.common.compose.TextSkeleton
@@ -99,30 +102,39 @@ fun EssentialDetailsPage(
             Column {
                 // TODO: Extract this into a file
                 var scrubbedPoint: ScrubbedTemperatureGraphPoint? by remember { mutableStateOf(null) }
-                scrubbedPoint?.let {
-                    Column(
-                        Modifier.offset { IntOffset(it.x.roundToInt(), 0) },
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            rememberDateTimeHourMinuteFormatter().format(it.point.time.value),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.height(IntrinsicSize.Min)
+                var tooltipSize by remember { mutableStateOf(IntSize.Zero) }
+                scrubbedPoint?.let { scrubbedPoint ->
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .onSizeChanged { tooltipSize = it }
+                                .offset {
+                                    val xCenteredOnTooltip = scrubbedPoint.x - tooltipSize.width / 2
+                                    val xCoerced = xCenteredOnTooltip//.coerceIn(tooltipSize.width.toFloat() / 8, constraints.maxWidth.toFloat() - tooltipSize.width / 2)
+                                    IntOffset(xCoerced.roundToInt(), 0)
+                                },
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Image(
-                                it.point.condition.image(),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxHeight().aspectRatio(1f)
-                            )
-                            Spacer(Modifier.width(2.dp))
                             Text(
-                                it.point.temperature.string(),
-                                style = MaterialTheme.typography.displaySmall
+                                rememberDateTimeHourMinuteFormatter().format(scrubbedPoint.point.time.value),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.height(IntrinsicSize.Min)
+                            ) {
+                                Image(
+                                    scrubbedPoint.point.condition.image(),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxHeight().aspectRatio(1f)
+                                )
+                                Spacer(Modifier.width(2.dp))
+                                Text(
+                                    scrubbedPoint.point.temperature.string(),
+                                    style = MaterialTheme.typography.displaySmall
+                                )
+                            }
                         }
                     }
                 } ?: TemperatureGraphSummary(summary)
