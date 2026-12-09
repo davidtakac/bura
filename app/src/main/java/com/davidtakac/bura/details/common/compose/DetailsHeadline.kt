@@ -40,6 +40,7 @@ fun DetailsHeadline(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
+        // TODO: Why does this work to size the icon properly? Investigate
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.height(IntrinsicSize.Min)

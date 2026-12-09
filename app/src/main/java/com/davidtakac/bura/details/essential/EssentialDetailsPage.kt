@@ -12,10 +12,15 @@
 
 package com.davidtakac.bura.details.essential
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -56,6 +62,7 @@ import com.davidtakac.bura.details.essential.temperature.TemperatureGraph
 import com.davidtakac.bura.details.essential.temperature.TemperatureGraphSummary
 import com.davidtakac.bura.details.essential.temperature.compose.TemperatureGraph
 import com.davidtakac.bura.details.essential.temperature.compose.TemperatureGraphSummary
+import com.davidtakac.bura.forecast.parameters.condition.image
 import com.davidtakac.bura.forecast.parameters.precipitation.MixedPrecipitation
 import com.davidtakac.bura.forecast.parameters.temperature.Temperature
 import com.davidtakac.bura.forecast.parameters.temperature.string
@@ -90,16 +97,35 @@ fun EssentialDetailsPage(
     ) {
         item {
             Column {
+                // TODO: Extract this into a file
                 var scrubbedPoint: ScrubbedTemperatureGraphPoint? by remember { mutableStateOf(null) }
                 scrubbedPoint?.let {
-                    Column(Modifier.offset { IntOffset(it.x.roundToInt(), 0) }) {
-                        Text(rememberDateTimeHourMinuteFormatter().format(it.point.time.value))
-                        Text(it.point.temperature.string())
+                    Column(
+                        Modifier.offset { IntOffset(it.x.roundToInt(), 0) },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            rememberDateTimeHourMinuteFormatter().format(it.point.time.value),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.height(IntrinsicSize.Min)
+                        ) {
+                            Image(
+                                it.point.condition.image(),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxHeight().aspectRatio(1f)
+                            )
+                            Spacer(Modifier.width(2.dp))
+                            Text(
+                                it.point.temperature.string(),
+                                style = MaterialTheme.typography.displaySmall
+                            )
+                        }
                     }
-                } ?: TemperatureGraphSummary(
-                    state = summary,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                } ?: TemperatureGraphSummary(summary)
 
                 Spacer(Modifier.height(verticalSpacing))
                 TemperatureGraph(
