@@ -56,9 +56,10 @@ import com.davidtakac.bura.details.common.drawing.drawGutterIcon
 import com.davidtakac.bura.details.common.drawing.drawLabeledPoint
 import com.davidtakac.bura.details.common.drawing.drawMeasuredTickLabel
 import com.davidtakac.bura.details.common.drawing.drawPastOverlayWithPoint
+import com.davidtakac.bura.details.common.drawing.drawPlot
 import com.davidtakac.bura.details.common.drawing.drawPlotLinePath
 import com.davidtakac.bura.details.common.drawing.drawTimeAxis
-import com.davidtakac.bura.details.common.drawing.drawTimeAxisAndPlot
+import com.davidtakac.bura.details.common.drawing.drawTimeMarkers
 import com.davidtakac.bura.details.common.drawing.drawVerticalAxis
 import com.davidtakac.bura.details.common.drawing.measurePlotPoints
 import java.time.Instant
@@ -131,12 +132,17 @@ fun LineGraph(
                 args = args,
                 valueFormatter = valueFormatter
             )
-            // TODO: Draw time markers
-            drawTimeAxisAndPlot(
+
+            drawPlot(
                 measuredPlot = measuredPlot,
                 args = args,
                 plotBrush = plotBrush,
                 plotUnderfillBrush = plotUnderfillBrush,
+            )
+
+            drawTimeMarkers(
+                timeMarkers = measuredPlot.timeMarkers,
+                args = args
             )
 
             // Draw gutter icons

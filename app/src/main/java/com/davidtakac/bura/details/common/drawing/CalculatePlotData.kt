@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.davidtakac.bura.details.common.GraphArgs
 import com.davidtakac.bura.details.common.PlotPoint
 import java.time.Instant
+import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
 fun measurePlotPoints(
@@ -29,6 +30,7 @@ fun measurePlotPoints(
     args: GraphArgs,
 ): MeasuredPlot {
     val measuredPoints = mutableListOf<MeasuredPlotPoint>()
+    val measuredTimeMarkers = mutableListOf<MeasuredTimeMarker>()
     var minPoint: MeasuredPlotPoint? = null
     var maxPoint: MeasuredPlotPoint? = null
     var nowPoint: MeasuredPlotPoint? = null
@@ -66,11 +68,25 @@ fun measurePlotPoints(
                 if (point.value < (minPoint?.point?.value ?: Double.MAX_VALUE)) minPoint = measuredPlotPoint
                 if (point.value > (maxPoint?.point?.value ?: Double.MIN_VALUE)) maxPoint = measuredPlotPoint
                 if (point.time.toInstant() == now.truncatedTo(ChronoUnit.HOURS)) nowPoint = measuredPlotPoint
+
+                val seconds = secondsAbsolute - times.first().toInstant().epochSecond
+                val time = Instant.ofEpochSecond(secondsAbsolute).atZone(times.first().zone).toLocalTime()
+                val measuredTimeMarker = if (seconds == 0L) {
+                    MeasuredTimeMarker(solid = true, time = time, x = x)
+                } else if (seconds == totalSeconds) {
+                    MeasuredTimeMarker(solid = true, time = null, x = x)
+                } else if (time.run { minute == 0 && hour in listOf(6, 12, 18) }) {
+                    MeasuredTimeMarker(solid = false, time = time, x = x)
+                } else {
+                    null
+                }
+                measuredTimeMarker?.let(measuredTimeMarkers::add)
             }
     }
 
     return MeasuredPlot(
         points = measuredPoints,
+        timeMarkers = measuredTimeMarkers,
         min = minPoint,
         max = maxPoint,
         now = nowPoint
@@ -79,6 +95,7 @@ fun measurePlotPoints(
 
 data class MeasuredPlot(
     val points: List<MeasuredPlotPoint>,
+    val timeMarkers: List<MeasuredTimeMarker>,
     val min: MeasuredPlotPoint?,
     val max: MeasuredPlotPoint?,
     val now: MeasuredPlotPoint?,
@@ -88,4 +105,10 @@ data class MeasuredPlotPoint(
     val x: Float,
     val y: Float,
     val point: PlotPoint,
+)
+
+data class MeasuredTimeMarker(
+    val solid: Boolean,
+    val time: LocalTime?,
+    val x: Float,
 )

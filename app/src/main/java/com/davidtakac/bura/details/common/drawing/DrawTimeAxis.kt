@@ -24,6 +24,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.LayoutDirection
 import com.davidtakac.bura.details.common.GraphArgs
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
@@ -48,14 +49,14 @@ fun DrawScope.drawTimeAxis(
         val seconds = secondsAbsolute - times.first().toInstant().epochSecond
         val percentOfTotal = if (layoutDirection == LayoutDirection.Ltr) seconds / totalSeconds.toFloat() else 1 - (seconds / totalSeconds.toFloat())
         val x = percentOfTotal * plotWidth + xOffset
-        val time = Instant.ofEpochSecond(secondsAbsolute).atZone(times.first().zone)
+        val time = Instant.ofEpochSecond(secondsAbsolute).atZone(times.first().zone).toLocalTime()
         if (seconds == 0L) {
             drawTimeHelperLine(args, x, drawSolidLine = true)
             drawTimeLabel(args, x, time)
         } else if (seconds == totalSeconds) {
             drawTimeHelperLine(args, x, drawSolidLine = true)
             // We do not draw the end label to avoid clashing with first Y axis label
-        } else if (time.toLocalTime().run { minute == 0 && hour in listOf(6, 12, 18) }) {
+        } else if (time.run { minute == 0 && hour in listOf(6, 12, 18) }) {
             drawTimeHelperLine(args, x, drawSolidLine = false)
             drawTimeLabel(args, x, time)
         }
@@ -81,7 +82,7 @@ fun DrawScope.drawTimeAxis(
     }
 }
 
-fun DrawScope.drawTimeAxisAndPlot(
+fun DrawScope.drawPlot(
     measuredPlot: MeasuredPlot,
     args: GraphArgs,
     plotBrush: Brush,
@@ -118,6 +119,16 @@ fun DrawScope.drawTimeAxisAndPlot(
     }
 }
 
+fun DrawScope.drawTimeMarkers(
+    timeMarkers: List<MeasuredTimeMarker>,
+    args: GraphArgs
+) {
+    timeMarkers.forEach { marker ->
+        drawTimeHelperLine(args, marker.x, drawSolidLine = marker.solid)
+        marker.time?.let { drawTimeLabel(args, marker.x, it) }
+    }
+}
+
 private fun DrawScope.drawTimeHelperLine(
     args: GraphArgs,
     x: Float,
@@ -135,7 +146,7 @@ private fun DrawScope.drawTimeHelperLine(
 private fun DrawScope.drawTimeLabel(
     args: GraphArgs,
     x: Float,
-    time: ZonedDateTime
+    time: LocalTime
 ) {
     val label = args.textMeasurer.measure(args.axisTimeFormatter.format(time), style = args.axisTextStyle)
     val textTopLeftX =
