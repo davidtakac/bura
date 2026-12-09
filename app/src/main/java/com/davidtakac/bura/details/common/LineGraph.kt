@@ -13,16 +13,44 @@
 package com.davidtakac.bura.details.common
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import com.davidtakac.bura.details.common.drawing.closePlotFillPath
 import com.davidtakac.bura.details.common.drawing.drawGutterIcon
 import com.davidtakac.bura.details.common.drawing.drawLabeledPoint
@@ -30,10 +58,13 @@ import com.davidtakac.bura.details.common.drawing.drawMeasuredTickLabel
 import com.davidtakac.bura.details.common.drawing.drawPastOverlayWithPoint
 import com.davidtakac.bura.details.common.drawing.drawPlotLinePath
 import com.davidtakac.bura.details.common.drawing.drawTimeAxis
+import com.davidtakac.bura.details.common.drawing.drawTimeAxisAndPlot
 import com.davidtakac.bura.details.common.drawing.drawVerticalAxis
+import com.davidtakac.bura.details.common.drawing.measurePlotPoints
 import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 
 @Composable
 fun LineGraph(
@@ -49,30 +80,114 @@ fun LineGraph(
     drawMax: Boolean = true,
     plotUnderfillBrush: Brush? = null,
 ) {
-    Canvas(modifier) {
-        val verticalAxisDrawLater = drawVerticalAxis(
-            valueTicks = valueTicks,
-            args = args,
-            valueFormatter = valueFormatter
-        )
-        val horizontalAxisDrawLater = drawHorizontalAxisAndPlot(
-            plotPoints = plotPoints,
-            plotBrush = plotBrush,
-            plotUnderfillBrush = plotUnderfillBrush,
-            gutterIcons = gutterIcons,
-            valueFormatter = valueFormatter,
-            min = valueTicks.minOf { it.value },
-            drawMin = drawMin,
-            max = valueTicks.maxOf { it.value },
-            drawMax = drawMax,
-            now = now,
-            args = args
-        )
-        verticalAxisDrawLater.measuredTickLabels.forEach {
-            drawMeasuredTickLabel(args, it)
+    val haptics = LocalHapticFeedback.current
+    var scrubOffset: Offset? by remember { mutableStateOf(null) }
+    LaunchedEffect(scrubOffset) {
+        if (scrubOffset != null) {
+            haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
         }
-        horizontalAxisDrawLater.nowCenter?.let {
-            drawPastOverlayWithPoint(it, args)
+    }
+
+    BoxWithConstraints(modifier) {
+        val size = Size(width = constraints.maxWidth.toFloat(), height = constraints.maxHeight.toFloat())
+        val layoutDirection = LocalLayoutDirection.current
+        val measuredPlot = remember(now, plotPoints, size, layoutDirection, args) {
+            measurePlotPoints(
+                now = now,
+                points = plotPoints,
+                absMin = valueTicks.minOf { it.value },
+                absMax = valueTicks.maxOf { it.value },
+                size = size,
+                layoutDirection = layoutDirection,
+                args = args
+            )
+        }
+        fun Float.toScrubOffset(): Offset {
+            val xCoercedBetweenGutters = coerceIn(0f, size.width - args.endGutter)
+            return measuredPlot.points
+                .minBy { abs(xCoercedBetweenGutters - it.x) }
+                .let { Offset(it.x, it.y) }
+        }
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectDragGesturesAfterLongPress(
+                        onDragStart = {
+                            scrubOffset = it.x.toScrubOffset()
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        },
+                        onDragEnd = {
+                            scrubOffset = null
+                        },
+                        onDrag = { change, _ ->
+                            scrubOffset = change.position.x.toScrubOffset()
+                        }
+                    )
+                }
+        ) {
+            val verticalAxisDrawLater = drawVerticalAxis(
+                valueTicks = valueTicks,
+                args = args,
+                valueFormatter = valueFormatter
+            )
+            // TODO: Draw time markers
+            drawTimeAxisAndPlot(
+                measuredPlot = measuredPlot,
+                args = args,
+                plotBrush = plotBrush,
+                plotUnderfillBrush = plotUnderfillBrush,
+            )
+
+            // Draw gutter icons
+            measuredPlot.points.forEachIndexed { idx, pt ->
+                drawGutterIcon(idx, pt.x, gutterIcons[idx], args)
+            }
+
+            // Draw min and max
+            measuredPlot.min?.takeIf { drawMin }?.let {
+                drawLabeledPoint(
+                    label = valueFormatter(it.point.value),
+                    center = Offset(it.x, it.y),
+                    args = args,
+                )
+            }
+
+            measuredPlot.max?.takeIf { drawMax }?.let {
+                drawLabeledPoint(
+                    label = valueFormatter(it.point.value),
+                    center = Offset(it.x, it.y),
+                    args = args,
+                )
+            }
+
+            verticalAxisDrawLater.measuredTickLabels.forEach {
+                drawMeasuredTickLabel(args, it)
+            }
+
+            measuredPlot.now?.let {
+                drawPastOverlayWithPoint(nowCenter = Offset(it.x, it.y), args)
+            }
+        }
+        scrubOffset?.round()?.let {
+            // TODO: Generalize centering the scrub line and dot indicator
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .width(1.dp)
+                    .offset { IntOffset(it.x - ((0.5).dp.roundToPx()), 0) }
+                    .background(Color.Red)
+            )
+            Box(
+                Modifier
+                    .size(16.dp)
+                    .offset { IntOffset(it.x - 8.dp.roundToPx(), it.y - 8.dp.roundToPx()) }
+                    .border(width = 1.dp, color = Color.Blue, shape = CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(Modifier.fillMaxHeight().width(1.dp).background(Color.Blue))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color.Blue))
+            }
         }
     }
 }

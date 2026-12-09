@@ -62,6 +62,7 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import kotlin.math.ceil
 
+// TODO: Support scrubbing
 @Composable
 fun PrecipitationGraph(
     now: Instant,

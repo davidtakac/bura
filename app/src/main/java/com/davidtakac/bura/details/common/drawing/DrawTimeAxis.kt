@@ -13,8 +13,13 @@
 package com.davidtakac.bura.details.common.drawing
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.LayoutDirection
 import com.davidtakac.bura.details.common.GraphArgs
@@ -73,6 +78,43 @@ fun DrawScope.drawTimeAxis(
                     )
                 }
             }
+    }
+}
+
+fun DrawScope.drawTimeAxisAndPlot(
+    measuredPlot: MeasuredPlot,
+    args: GraphArgs,
+    plotBrush: Brush,
+    plotUnderfillBrush: Brush?,
+) {
+    val plotPath = Path()
+    val plotFillPath = Path()
+    fun Path.movePlot(x: Float, y: Float) { if (isEmpty) moveTo(x, y) else lineTo(x, y) }
+
+    measuredPlot.points.forEach { pt ->
+        plotPath.movePlot(pt.x, pt.y)
+        plotFillPath.movePlot(pt.x, pt.y)
+    }
+
+    val lastX = measuredPlot.points.last().x
+    drawPlotLinePath(lastX, args) {
+        drawPath(
+            plotPath,
+            brush = plotBrush,
+            style = Stroke(
+                width = args.plotWidth,
+                join = StrokeJoin.Round,
+                cap = StrokeCap.Square
+            )
+        )
+    }
+
+    plotUnderfillBrush?.let {
+        closePlotFillPath(plotFillPath, lastX, args)
+        drawPath(
+            plotFillPath,
+            brush = it
+        )
     }
 }
 
