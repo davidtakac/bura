@@ -32,7 +32,7 @@ fun getUvIndexSummary(
         max = UvIndex(
             preciseValue = uvIndexPeriod
                 .maximum.value
-                .coerceAtLeast(minimumValue = UvIndex.Risk.Extreme.bound)
+                .coerceAtLeast(minimumValue = UvIndex.Risk.Extreme.min)
                 .toDouble()
         ),
         sunProtectionSpan = protectionSpan

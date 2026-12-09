@@ -103,16 +103,15 @@ private fun getValueTicks(
     max: UvIndex,
     resources: Resources
 ): List<ValueTick> {
-    val ticks = (0..UvIndex.Risk.Extreme.bound)
+    val ticks = (0..UvIndex.Risk.Extreme.min)
         .map { tick ->
             ValueTick(
                 tick.toDouble(),
                 label = when (tick) {
-                    UvIndex.Risk.Low.bound -> resources.getString(R.string.uv_index_risk_low)
-                    UvIndex.Risk.Moderate.bound -> resources.getString(R.string.uv_index_risk_moderate)
-                    UvIndex.Risk.High.bound -> resources.getString(R.string.uv_index_risk_high)
-                    UvIndex.Risk.VeryHigh.bound -> resources.getString(R.string.uv_index_risk_very_high)
-                    UvIndex.Risk.Extreme.bound -> resources.getString(R.string.uv_index_risk_extreme)
+                    UvIndex.Risk.Moderate.min -> resources.getString(R.string.uv_index_risk_moderate)
+                    UvIndex.Risk.High.min -> resources.getString(R.string.uv_index_risk_high)
+                    UvIndex.Risk.VeryHigh.min -> resources.getString(R.string.uv_index_risk_very_high)
+                    UvIndex.Risk.Extreme.min -> resources.getString(R.string.uv_index_risk_extreme)
                     else -> null
                 }
             )

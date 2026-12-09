@@ -35,7 +35,7 @@ fun DrawScope.drawPlotLinePath(lastX: Float, args: GraphArgs, block: DrawScope.(
                     offset = Offset(x = rectStartX, y = args.topGutter),
                     size = Size(
                         width = rectWidth,
-                        height = size.height - args.topGutter - args.bottomGutter
+                        height = size.height - args.topGutter
                     )
                 )
             )

@@ -35,11 +35,11 @@ data class AppColors(
     }
 
     fun uvIndexColors(to: UvIndex): List<Color> =
-        if (to.value <= UvIndex.Risk.Extreme.bound) {
+        if (to.value <= UvIndex.Risk.Extreme.min) {
             uvIndexColors
         } else {
             val paddedColors = uvIndexColors.toMutableList()
-            repeat(to.value - UvIndex.Risk.Extreme.bound) {
+            repeat(to.value - UvIndex.Risk.Extreme.min) {
                 paddedColors.add(uvIndexColors.last())
             }
             paddedColors

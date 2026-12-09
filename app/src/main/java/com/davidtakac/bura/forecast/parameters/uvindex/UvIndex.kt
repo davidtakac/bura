@@ -19,14 +19,14 @@ import kotlin.math.roundToInt
 class UvIndex(val preciseValue: Double) : Comparable<UvIndex> {
     val value: Int = preciseValue.roundToInt()
 
-    val risk: Risk = Risk.entries.find { value <= it.bound } ?: Risk.Extreme
+    val risk: Risk = Risk.entries.last { value >= it.min }
 
-    enum class Risk(val bound: Int) {
-        Low(bound = 2),
-        Moderate(bound = 5),
-        High(bound = 7),
-        VeryHigh(bound = 10),
-        Extreme(bound = 11)
+    enum class Risk(val min: Int, val max: Int?) {
+        Low(min = 0, max = 2),
+        Moderate(min = 3, max = 5),
+        High(min = 6, max = 7),
+        VeryHigh(min = 8, max = 10),
+        Extreme(min = 11, max = null)
     }
 
     override fun compareTo(other: UvIndex): Int = value.compareTo(other.value)
